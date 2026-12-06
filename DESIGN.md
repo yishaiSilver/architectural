@@ -64,7 +64,7 @@ Restraint is the method. There is one object, one lamp and one paper. Captions s
 - **The circle is not the model's only curve.** One floor card has an irregular curved edge. Never write "the only curve".
 - **The walls do not all stop at one height.** Never write "every wall stops at one height".
 - **No glazing material is visible.** The "glazed" openings are open frames with mullions. Do not write "glass". Write "openings divided by mullions".
-- **Where the stair lands is ambiguous.** Describe it as running "between the table and a landing". Do not say which end is higher.
+- **Where the stair lands is ambiguous.** Describe it as running "between a landing and a floor at its other end". Do not say which end is higher (not "lower floor", not "up to").
 - **The level separation is the reconstruction's interpretation.** The datums are a modelling device, so always write "roughly three levels".
 
 ---
@@ -270,25 +270,27 @@ Hex values are sRGB (three.js `ColorManagement` converts them to linear). All ar
 
 | Name | Base colour | Roughness | Grain (`bumpMap`) | Used for |
 |---|---|---|---|---|
-| `board.face` | `#B59873` | 0.84 | bumpScale 0.5 | Faces of walls and mullions (the extrude caps) |
-| `board.edge` | `#E7D3B1` | 0.90 | bumpScale 0.3 | Every cut side: wall tops, ends and opening reveals (the extrude sides). This is the "paler cut edge". |
-| `board.pale` | `#DCC6A4` | 0.88 | bumpScale 0.4, plus a scuff `map` (luminance 0.93–1.0, low frequency) | Deck top and bottom |
+| `board.face` | `#AF987B` | 0.84 | bumpScale 0.12 | Faces of walls and mullions (the extrude caps) |
+| `board.edge` | `#DCC5A0` | 0.90 | bumpScale 0.08 | Every cut side: wall tops, ends and opening reveals (the extrude sides). This is the "paler cut edge". |
+| `board.pale` | `#C4AC8A` | 0.88 | bumpScale 0.1, plus a scuff `map` (luminance 0.93–1.0, low frequency) | Deck top and bottom |
 | `card.face` | `#5B5348` | 0.93 | bumpScale 0.25 | Floor slab faces, stair flight |
 | `card.edge` | `#6E655A` | 0.95 | none | Slab sides, the circle's cut edge |
 | `card.score` | `#3A332B` | — | — | `LineBasicMaterial`, opacity 0.55: the stair's scored tread lines |
-| `cap.board` / `cap.card` | `#E7D3B1` / `#6E655A` | 0.90 | — | Section caps (§9.3). Not clipped. |
+| `cap.board` / `cap.card` | `#DCC5A0` / `#6E655A` | 0.90 | — | Section caps (§9.3). Not clipped. |
 | `ground` | `#2B231A` | — | — | `ShadowMaterial`, opacity 0.30, `depthWrite: false` |
 | `draw.face` | `#FFFFFF` | — | — | `MeshBasicMaterial`, `toneMapped: false`, `polygonOffset` (1, 1): line-drawing faces |
 | `draw.line` | `#1C1610` | — | — | `LineMaterial`, linewidth 1.25 CSS px × pixel ratio: line-drawing edges |
 | `draw.poche` | `#1C1610` | — | — | `MeshBasicMaterial`: section caps in line drawing |
-| `reg.a` / `reg.b` | `#655C52` / `#8C7251` | — | — | `LineMaterial`, 1 CSS px, opacity .55 / .75: regulating lines |
+| `reg.a` / `reg.b` | `#8A857D` / `#8C7251` | — | — | `LineMaterial`, 1 / 1.5 CSS px, opacity .6 / .9: regulating lines. Drawn on the table plane (y ≈ 0) with depth test, so they show only outside the model and through its voids; each fades to paper over its last 8%. Walls within 6u of each other share one line. |
 
 **Grain texture:**
 
-- One procedural `DataTexture`, 256×256, `RedFormat`, `RepeatWrapping`, `NoColorSpace`, anisotropy 4.
+- One procedural `DataTexture`, 256×256, `RedFormat`, `RepeatWrapping`, `NoColorSpace`, anisotropy 1 (anisotropic filtering drew the tooth as oriented streaks).
 - Values are 2-octave value noise (periods 64 and 16 px) plus 30% white noise.
-- UVs come from the extrude generator in u, so `texture.repeat.set(1/32, 1/32)`.
+- UVs come from the extrude generator in u; `texture.repeat.set(1/192, 1/192)` gives about one texel per screen pixel at the Overview — a tooth, not a pattern.
 - No other textures exist (P1).
+
+**Measured (polish pass, 1440×900, Overview, default lamp):** lit face 171,144,111; shaded face 115,94,68; card 88,82,72; deck 207,179,139; cast shadow 182,178,171; wall tops L* ≈ 84. The board face turned three-quarters to the lamp reads 141,116,85.
 
 **Acceptance swatches.** Sample sRGB medians from a 1440×900 screenshot at the Overview station with the default lamp. These come from the photographs' measured values, lifted slightly for studio light. Tune base colours and intensities until all of these pass:
 
@@ -318,7 +320,7 @@ Two self-hosted families, already in `assets/fonts/`, are kept:
 | Role | Family | Settings |
 |---|---|---|
 | Display | Bodoni Moda | wght **400 only**, `font-optical-sizing: auto`, sentence case. Never caps, italic or bold, never below 38px. |
-| Text and UI | Inter | 400 for body and captions, 500 for labels, h3, buttons and legends. `font-optical-sizing: auto`. `font-variant-numeric: tabular-nums lining-nums` on all numerals. |
+| Text and UI | Inter | 400 for body and captions, 500 for labels, h3, buttons and legends. `font-optical-sizing: auto`. `font-variant-numeric: tabular-nums lining-nums` only where numerals align (key hints, readouts, running head, step numerals, Data values, the "seen in" counts) — never on `body`: Inter's `tnum` also swaps the hyphen for a spaced tabular one. Step numerals use `font-optical-sizing: none; font-variation-settings: "opsz" 28` for sturdier hairlines. |
 | Mono | None, on purpose | |
 
 **Loading:**
@@ -373,13 +375,13 @@ At 1440×900 this gives a margin of ≈ 79px, a gutter of ≈ 25px and a column 
 
 ### 6.2 The stage
 
-- A single `<canvas>` lives in `.stage`, which is `position: sticky; top: 0` inside `#run`.
+- A single `<canvas>` lives in `.stage`, which is `position: sticky; top: var(--head)` inside `#run`: it sits below the running head, never under it.
 - `#run` wraps the hero, the story and the instrument section.
 - One renderer serves the whole page.
 
 | Viewport | Stage | Text |
 |---|---|---|
-| ≥ 900px | `height: 100svh; width: 100%`. The flow content (`.run__flow`) overlays it with `margin-top: -100svh`. | Text panels sit in the left columns of each step block. Step wrappers have `pointer-events: none`; text panels and controls have `pointer-events: auto`. |
+| ≥ 900px | `height: calc(100svh - var(--head)); width: 100%`. The flow content (`.run__flow`) overlays it with `margin-top: calc(-100svh + var(--head))`. The free region therefore starts at y = 0 of the stage. In the instrument the canvas is clipped at the column line (`clip-path: inset(0 0 0 var(--fx))`), so model and shadow never run under the panel. | Text panels sit in the left columns of each step block. Step wrappers have `pointer-events: none`; text panels and controls have `pointer-events: auto`. |
 | < 900px | `top: var(--head); height: 56svh`. Not overlaid. | Content scrolls in normal flow beneath the stage, in the remaining 44svh. Each step's text is ≤ 40svh tall. |
 
 ### 6.3 The free region
@@ -519,7 +521,8 @@ pmrem.dispose();
 
 **The lamp (key):**
 
-- `DirectionalLight(#FFF1DE, 2.4)`, `castShadow: true`.
+- `DirectionalLight(#FFF1DE, 1.3)`, `castShadow: true` (with `environmentIntensity` 0.5; tuned to the §4.2 swatches).
+- PCF shadow radius adapts to the view: taps stay under ~2.5 screen pixels apart, so close views (the circle) get no stepped ghosts.
 - **It is camera-relative, "over your shoulder".** World azimuth θ_L = θ_camera + `lamp.offset`. Elevation is `lamp.height`.
 - Position = target + 2R′·(cos e·sin θ_L, sin e, cos e·cos θ_L).
 - Default `offset = −40°` (from the viewer's left) and `height = 50°`.
@@ -617,8 +620,11 @@ controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.8; controls.panSpeed = 0.6;
 controls.screenSpacePanning = true;
 controls.minPolarAngle = 0.0009;                     // straight down allowed (Plan)
 controls.maxPolarAngle = THREE.MathUtils.degToRad(89.5);  // never under the table
-controls.minDistance = 0.35 * fitDistance; controls.maxDistance = 2.0 * fitDistance;  // reset on each station arrival
-controls.cursor.copy(bboxCenter); controls.maxTargetRadius = 0.6 * R;   // pan limit
+controls.minDistance = 0.35 * fitDistance; controls.maxDistance = 2.0 * fitDistance;  // reset on each tween's arrival
+// in the instrument minDistance is 0.6 * fitDistance, so a zoomed model stays in the free region.
+// While a camera tween runs, the limits are lifted and OrbitControls.update() is skipped: the tween owns the
+// camera (otherwise the radius clamp breaks the dolly-zoom into Plan and Elevation).
+controls.cursor.copy(bboxCenter); controls.maxTargetRadius = 0.6 * R;   // pan limit (widened to reach an off-centre station target, e.g. the circle)
 controls.mouseButtons = { LEFT: ROTATE, MIDDLE: DOLLY, RIGHT: PAN };    // Shift/Ctrl/⌘ + left = pan (built in)
 controls.touches = { ONE: ROTATE, TWO: DOLLY_PAN };
 controls.enableZoom = true;   // but see wheel rule
@@ -646,9 +652,9 @@ controls.enableZoom = true;   // but see wheel rule
 - In the instrument section, a **"Turn the model"** button (`aria-pressed`) enters handling mode:
   - canvas `touch-action: none` and `controls.enabled = true`;
   - a 1px `--card` outline inset 8px on the stage;
-  - the button label becomes "Done".
+  - the button keeps its label; `aria-pressed="true"` carries the state.
 - In handling mode: one finger rotates; two fingers pinch-zoom and pan.
-- Handling mode exits on "Done", on Esc, or when the stage leaves the viewport.
+- Handling mode exits on a second press, on Esc (wherever focus is), or when the stage leaves the viewport.
 - The hero and the story never enter handling mode. On touch they are scroll-driven only.
 
 ### 8.3 Keyboard
@@ -760,7 +766,7 @@ It announces: "Reset. Overview, levels together, no cut, lamp from your left, mo
 
 **Controls:**
 
-- A toggle button: "Lift the levels" / "Set them down" (`aria-pressed`).
+- A toggle button: "Lift the levels" (constant label; `aria-pressed` carries the state).
 - A range input "Separation", 0–100, step 1. `aria-valuetext`: 0 → "Together", 1–39 → "Slightly apart", 40–79 → "Apart", 80–100 → "Fully apart".
 
 **Exclusive with the cut:** turning the cut on sets levels to 0 first (tween), and lifting the levels sets the cut to None. The live region says so.
@@ -851,14 +857,14 @@ Only when the cut is not None.
 
 | Step | `data-step` | Station | Levels t | Cut | Lamp (offset, height) | Drawing | Extra |
 |---|---|---|---|---|---|---|---|
-| 0 | `home` | Overview | 0 | None | −40, 50 | off | Idle auto-rotate allowed (§7.8) |
+| 0 | `home` | Overview | 0 | None | −55, 42 | off | Idle auto-rotate allowed (§7.8). The lamp sets the cast shadow out to the right of the model. |
 | 1 | `s1` | Over the deck | 0 | None | −40, 50 | off | — |
 | 2 | `s2` | Over the stair | 0 | None | −40, 50 | off | — |
 | 3 | `s3` | Over the terrace | 0 | None | −40, 50 | off | — |
-| 4 | `s4` | At the table | 0 | None | −60, 26 | off | The low lamp throws the cantilever's shadow out across the paper |
+| 4 | `s4` | At the table (`phiDeg` 70: table height; `pad` 0.07) | 0 | None | −60, 26 | off | The low lamp throws the cantilever's shadow out across the paper |
 | 5 | `plan` | Plan | 0 | Plan, s = 0.69 (descends after arrival, 700 ms) | −45, 55 | **on** (switches at the tween midpoint) | Regulating lines fade in after the cut lands (400 ms) |
-| 6 | `levels` | θ 52°, φ 55°, fitted to the exploded box | 1 (starts at 40% of the camera tween) | None | −40, 50 | off | Level labels |
-| 7 | `circle` | Circle | 0 | None | 0, 68 | off | The lamp shines through the hole and throws a disc of light onto the paper under the terrace. Verify at build time that the disc is visible from this camera; adjust the lamp offset within ±20° if it is not. |
+| 6 | `levels` | θ 52°, φ 66°, fitted to the exploded box | 1 (starts at 40% of the camera tween) | None | −40, 50 | off | Level labels |
+| 7 | `circle` | Circle (`holeSpan` 0.22, `fovDeg` 30, `phiDeg` 20) | 0 | None | −70, 30 | off | A raking lamp: the terrace walls' shadows fall across the card floor and into the hole. The terrace lies on the table, so no separate disc of light can show; the copy does not claim one. |
 
 **Regulating lines (step 5 only):**
 
@@ -916,22 +922,24 @@ Nothing else moves. There is no parallax, no text animation, and no hover motion
 
 **Poster (always):**
 
-- `.stage` contains `<img class="stage__poster" src="assets/img/render/home-1600.webp" srcset="… home-800.webp 800w, … home-1600.webp 1600w" sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="1000" fetchpriority="high" decoding="async" alt="[canvas label]">`.
-- It is positioned in the hero's free region with `object-fit: contain`.
+- `.stage` contains `<img class="stage__poster" src="assets/img/render/home-1536.webp" srcset="… home-768.webp 768w, … home-1536.webp 1536w" sizes="(min-width: 900px) 58vw, 100vw" width="1536" height="1600" fetchpriority="high" decoding="async" alt="[canvas label]">`.
+- It is positioned in the hero's free region with `object-fit: contain`. It is rendered at that region's shape (≈ 0.96), so the live model appears at the same size and place (within 1% at 1440, 1024 and 390; about 5% at 1920).
+- The CSS defaults of `--fx/--fy/--fw/--fh` reproduce `regionFor('hero')` from the grid formula, so the poster does not move when the script arrives (CLS ≈ 0).
 - It is the LCP element.
 - After the first canvas frame, the canvas fades in over 300 ms, then the poster gets `hidden` and `aria-hidden` (the canvas carries the label).
 
 **No WebGL** (renderer creation throws, no `WebGL2RenderingContext`, or the module graph fails):
 
 - An inline classic script sets `html.js`.
-- If `html.viewer-ready` is not set within 8 s, or `viewer.js` reports failure, add `html.viewer-failed`. A `nomodule` script also adds it.
+- `viewer.js` failure (no WebGL 2, a failed import, `createViewer` rejecting) adds `html.viewer-failed`. A `nomodule` script also adds it.
+- A 20 s safety net also adds it while the viewer is still loading. It is reversible: if the first frame arrives later, `site.js` removes `viewer-failed` and the injected renders, and only then hides the poster.
 - Under `.viewer-failed`:
   - the stage is no longer sticky;
   - the poster stays;
   - each story step shows its own render inline (`<img data-src>` cloned from `<template id="step-renders">`, `assets/img/render/step-n-1200.webp`, `loading="lazy"`) above its text;
   - the instrument section is replaced by: "Your browser could not draw the 3D model. The views above are still renders of the same reconstruction."
 
-**No JS:** `<noscript>` contains the same step renders inline and the same sentence.
+**No JS:** each step carries its own render in a `<noscript>` beside its text; `html:not(.js)` rules hide the panel, tools and hints, unstick the stage and show the same sentence.
 
 **Context loss:**
 
@@ -945,8 +953,8 @@ Nothing else moves. There is no parallax, no text animation, and no hover motion
 
 | Output | Size budget |
 |---|---|
-| `home-1600.webp` | ≤ 110 KB |
-| `home-800.webp` | ≤ 45 KB |
+| `home-1536.webp` | ≤ 110 KB |
+| `home-768.webp` | ≤ 45 KB |
 | `step-1…7-1200.webp` | ≤ 70 KB each |
 | `og.png` (1200×630, Overview on `--paper`) | ≤ 200 KB |
 
@@ -982,7 +990,7 @@ Copy below is final draft. Edit for rhythm only, never for facts.
     - coarse pointer: "Scroll to go round it".
   - Caption (`--fs-caption`): "A reconstruction from four photographs. Proportions are approximate, and the photographs are not shown."
   - `<details>` with summary "Describe the model in words" containing `#model-desc`.
-- **`#model-desc`:** "A study model made of tan board walls and dark card floors, with no roof and no base. A long bar of rooms runs across the front; over one end lies a deck of paler board. A large rectangular room is turned against the bar and held above the table at one corner; a stair of scored card runs along its outer wall between the table and a landing. Behind the bar, a long wall on the turned grid ends in a sharp point, and two tall folded wall planes hold a low terrace with a circle cut through its floor. It reads as roughly three levels. This is a reconstruction from photographs; its proportions are approximate."
+- **`#model-desc`:** "A study model made of tan board walls and dark card floors, with no roof and no base. A long bar of rooms runs across the front; over one end lies a deck of paler board. A large rectangular room is turned against the bar and held above the table at one corner; a stair of scored card runs along its outer wall between a landing and a floor at its other end. Behind the bar, a long wall on the turned grid ends in a sharp point, and two tall folded wall planes hold a low terrace with a circle cut through its floor. It reads as roughly three levels. This is a reconstruction from photographs; its proportions are approximate."
 
 ### 02 · `#around` — "Around the model" (steps 1–7)
 
@@ -994,17 +1002,17 @@ Copy below is final draft. Edit for rhythm only, never for facts.
 
 **1 · Over the deck.** "The model has no roof, so from above the pale top edges of its walls draw the rooms almost as a plan would. A long bar of rooms runs across the front. Over its right-hand end lies a deck of paler board, which appears to run out past the level beneath it."
 
-**2 · Over the stair.** "From the other side, a long wall carries a band of openings divided by thin mullions. A large rectangular room is turned against the bar. Along its outer wall, a stair of scored dark card runs between the table and a landing at the room's corner; beside the landing stands a small walled triangle."
+**2 · Over the stair.** "From the other side, a long wall carries a band of openings divided by thin mullions. A large rectangular room is turned against the bar. Along its outer wall, a stair of scored dark card runs between a landing at the room's corner and a floor at its other end; beside the landing stands a small walled triangle."
 
 **3 · Over the terrace.** "From here the two directions are easiest to see. The large room, and a long wall that ends in a sharp point, follow one grid; the bar follows another, turned against it. Where they meet they leave triangular spaces that no room fills. Two tall wall planes fold away from the end of the bar and hold a low terrace between them."
 
-**4 · At the table.** "At table height, the upper box is held out past the level beneath it, with only the table under its end. A high slot is cut into its long wall, and a lower opening appears to follow a fold in the wall. Under the pale deck, a recessed level stands behind tall openings divided by mullions and a transom."
+**4 · At the table.** "At table height, the upper box is held out past the level beneath it, with only the table under its end. A high slot is cut into its long wall, and a lower opening appears to follow a fold in the wall. Under the pale deck, a recessed level opens to the back through a row of three high lights over two framed openings."
 
 **5 · Plan.** "Cut through and drawn in line, the model becomes a plan, and the two grids show. Hairlines extend its walls: gray for the grid of the bar, tan for the turned grid. In this reconstruction the turned grid is set at forty-five degrees to the first; the photographs suggest it, but cannot fix it."
 
 **6 · Three levels.** "Lifted apart at its floors, it reads as roughly three levels: a lower level close to the table, a middle level shared by the bar and the large room, and the pale deck on top. Some walls rise through all three. Parts of the middle level are held above the table with nothing beneath them."
 
-**7 · A round hole.** "On the low terrace, a circle is cut clean through the floor. In the model, the tablecloth shows through it; here, the page does, and the lamp throws a disc of light through it onto the paper. Among so many straight cuts, it reads as the most deliberate one."
+**7 · A round hole.** "On the low terrace, a circle is cut clean through the floor. In the model, the tablecloth shows through it; here, the page does. Among so many straight cuts, it reads as the most deliberate one."
 
 ### 03 · `#handle` — "Handle it" (instrument)
 
@@ -1014,12 +1022,13 @@ Copy below is final draft. Edit for rhythm only, never for facts.
   - **< 900px:** the panel follows the stage in flow.
   - Groups are `<fieldset>`s with `<legend>` (`--fs-label`), separated by 1px `--card` top rules and `--sp-4` spacing.
 - **Groups, in order:**
-  1. **View:** seven buttons in a 2-column list. Each shows its key hint (`--board-deep`, tabular) and name: "0 Overview", "1 Over the deck", "2 Over the stair", "3 Over the terrace", "4 At the table", "5 Plan", "6 Elevation".
+  1. **View:** seven buttons in a 2-column list. Each shows its key hint (`--board-deep`, tabular) and name: "0 Overview", "1 Over the deck", "2 Over the stair", "3 Over the terrace", "4 At the table", "5 Plan", "6 Elevation". Then "Turn it with the keyboard" (fine pointers), which focuses the viewer. Elevation brings a raking lamp (−75°, 30°, `stations[].lamp` in model.json) unless the lamp has been set by hand, and the previous lamp returns on leaving it.
   2. **Levels:** "Lift the levels" toggle and "Separation" slider (§9.2).
   3. **Cut:** four-way segmented control and "Cut position" slider (§9.3).
   4. **Lamp:** "Direction" and "Height" sliders, readout, honesty note (§9.4).
   5. **Drawing:** "Line drawing" toggle and the optional "Mark the guesses" (§9.5).
   6. "Reset everything".
+  - The zoom tools (−, +, and "Turn the model" on touch) come after the panel in the DOM, so Tab reaches them from the controls; they are pinned over the stage's corner while `#handle` is on screen.
 - **Keyboard help** (`#viewer-help`, `--fs-caption`) sits under the panel.
 - **Component styling:**
   - **Buttons:** Inter 14/500, min 44×44px, transparent, 1px `--card` bottom border. Hover text is `--board-deep`. Pressed is `--card` fill with `--paper` text.
@@ -1197,7 +1206,7 @@ assets/js/viewer/index.js        createViewer(stage) → { setStation, setLevels
 assets/js/viewer/{model,materials,stations,tween,cut,levels,lamp,drawing,contact-shadow,grain,regulating}.js
 assets/model/model.json
 assets/img/grain.png
-assets/img/render/{home-800,home-1600}.webp, step-{1..7}-1200.webp, og.png
+assets/img/render/{home-768,home-1536}.webp, step-{1..7}-1200.webp, og.png
 assets/fonts/…                   (as is)
 assets/vendor/three/three.module.min.js + LICENSE
 assets/vendor/three/addons/controls/OrbitControls.js            (present)

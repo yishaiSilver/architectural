@@ -275,7 +275,8 @@ function regulatingLines(data, frame) {
     const mid = [(w.from[0] + w.to[0]) / 2, (w.from[1] + w.to[1]) / 2];
     const off = dot(nrm, mid);
     const key = Math.round(((best * 180) / Math.PI + 360) % 180);
-    if (seen[g].some((q) => q.key === key && Math.abs(q.off - off) < 1)) continue;
+    // walls a few units apart share one line (no doubled hairlines)
+    if (seen[g].some((q) => q.key === key && Math.abs(q.off - off) < 6)) continue;
     seen[g].push({ key, off });
     // clip the infinite line p = mid + v t to the rectangle
     let tmin = -1e9, tmax = 1e9;

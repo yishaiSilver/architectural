@@ -38,8 +38,10 @@ async function render(query, w, h, { screenshot = false } = {}) {
 }
 const enc = (src, dst, w) => execFileSync('python3', [path.join(ROOT, 'tools/encode.py'), src, path.join(OUT, dst), ...(w ? [String(w)] : [])], { stdio: 'inherit' });
 
-const home = await render('home', 1600, 1000);
-enc(home, 'home-1600.webp'); enc(home, 'home-800.webp', 800);
+// the poster is drawn into the hero's free region with object-fit: contain, so it is rendered at that
+// region's shape (about 0.96 at 1440x900): the live model then appears at the same size and place
+const home = await render('home', 1536, 1600);
+enc(home, 'home-1536.webp'); enc(home, 'home-768.webp', 768);
 const steps = ['s1', 's2', 's3', 's4', 'plan', 'levels', 'circle'];
 for (let i = 0; i < steps.length; i++) enc(await render(steps[i], 1200, 900), `step-${i + 1}-1200.webp`);
 const og = await render('home&paper=1', 1200, 630, { screenshot: true });

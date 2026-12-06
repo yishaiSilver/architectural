@@ -6,7 +6,9 @@ const params = new URLSearchParams(location.search);
 const RENDER = params.get('render');
 const DEBUG = params.get('debug') === '1';
 const reduced = !matchMedia('(prefers-reduced-motion: no-preference)').matches;
-const coarse = matchMedia('(pointer: coarse)').matches;
+const coarseMQ = matchMedia('(pointer: coarse)');
+const narrowMQ = matchMedia('(max-width: 899px)');
+let coarse = coarseMQ.matches;
 
 const stage = $('#stage');
 const canvas = $('#canvas');
@@ -15,12 +17,12 @@ const poster = $('.stage__poster');
 const status = $('#viewer-status');
 
 // ------------------------------------------------------------------ live region
-let lastSay = 0, sayTimer = 0;
-function say(text, { throttle = false } = {}) {
-  const now = performance.now();
+let sayTimer = 0;
+// settle: announce once, after ~600 ms of quiet (slider drags); otherwise at once
+function say(text, { settle = false } = {}) {
   clearTimeout(sayTimer);
-  const go = () => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = text; }); lastSay = performance.now(); };
-  if (throttle && now - lastSay < 500) sayTimer = setTimeout(go, 500 - (now - lastSay));
+  const go = () => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = text; }); };
+  if (settle) sayTimer = setTimeout(go, 600);
   else go();
 }
 
@@ -29,10 +31,15 @@ const headLabel = $('#head-label'), headFolio = $('#head-folio');
 const sections = $$('[data-folio]');
 let activeStepName = '';
 function updateHead() {
-  const mid = innerHeight * 0.4;
+  // below 900px the text only starts under the sticky stage, so read the line just beneath it
+  const narrow = narrowMQ.matches;
+  const mid = narrow ? stage.getBoundingClientRect().bottom + 24 : innerHeight * 0.4;
   let cur = sections[0];
   for (const s of sections) if (s.getBoundingClientRect().top <= mid) cur = s;
-  const label = cur.dataset.label + (cur.id === 'around' && activeStepName ? ` · ${activeStepName}` : '');
+  const inStory = cur.id === 'around' && activeStepName;
+  // small screens: the step name alone (or the section) and the folio, which never truncates
+  const label = narrow && innerWidth < 480 ? (inStory ? activeStepName : cur.dataset.label)
+    : cur.dataset.label + (inStory ? ` · ${activeStepName}` : '');
   if (headLabel.textContent !== label) headLabel.textContent = label;
   const folio = `${cur.dataset.folio} / 05`;
   if (headFolio.textContent !== folio) headFolio.textContent = folio;
@@ -65,14 +72,21 @@ window.__viewerFail = () => { if (!root.classList.contains('viewer-ready')) fail
 if (root.classList.contains('viewer-failed')) fail();
 
 function hasWebGL() {
-  try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; }
+  try {
+    const c = document.createElement('canvas');
+    const gl = window.WebGL2RenderingContext && c.getContext('webgl2');
+    if (!gl) return false;
+    const lose = gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();   // release the probe context: the page keeps one
+    return true;
+  } catch (e) { return false; }
 }
 
 // ------------------------------------------------------------------ free regions (grid A columns)
 function regionFor(ctx) {
   const r = stage.getBoundingClientRect();
   const W = r.width, H = r.height;
-  if (RENDER || innerWidth < 900) return { x: 0, y: 0, w: W, h: H };
+  if (RENDER || narrowMQ.matches) return { x: 0, y: 0, w: W, h: H };
   const g = $('#model .grid');
   const gr = g.getBoundingClientRect();
   const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
@@ -80,8 +94,8 @@ function regionFor(ctx) {
   const wide = innerWidth >= 1200;
   const start = { hero: wide ? 6 : 7, story: wide ? 5 : 6, instrument: wide ? 4 : 5 }[ctx] || 6;
   const x = Math.max(0, gr.left - r.left + (start - 1) * (col + gap) - gap / 2);
-  const y = 40;
-  return { x, y, w: Math.max(200, W - x), h: Math.max(200, H - y) };
+  // the stage now sits below the running head, so the free region runs its full height
+  return { x, y: 0, w: Math.max(200, W - x), h: Math.max(200, H) };
 }
 function setChromeRegion(reg) {
   stage.style.setProperty('--fx', `${reg.x}px`);
@@ -113,11 +127,24 @@ async function boot() {
     regionFn: regionFor,
   });
   window.__lampWords = mod.lampWords;
+  if (!RENDER && !/^#station-/.test(location.hash)) viewer.setLamp(STEP_LAMP.home[0], STEP_LAMP.home[1]);
   wireViewer(mod);
   await viewer.firstFrame();
+  // the 20 s safety net may have shown the fallback renders while a slow connection was still loading:
+  // the viewer did arrive, so take the fallback back
+  if (root.classList.contains('viewer-failed')) recover();
   root.classList.add('viewer-ready');
-  setTimeout(() => { poster.hidden = true; poster.setAttribute('aria-hidden', 'true'); }, reduced ? 0 : 320);
+  setTimeout(() => {
+    if (root.classList.contains('viewer-failed')) return;
+    poster.hidden = true; poster.setAttribute('aria-hidden', 'true');
+  }, reduced ? 0 : 320);
   readyResolve(viewer);
+}
+function recover() {
+  root.classList.remove('viewer-failed', 'viewer-slow');
+  $$('.step__render').forEach((el) => { if (!el.closest('noscript')) el.remove(); });
+  viewer.resize(true);
+  setChromeRegion(regionFor(context));
 }
 
 boot().catch((err) => { fail(err); readyReject(err); });
@@ -141,6 +168,12 @@ function wireViewer(mod) {
     }
     v.handleKey(e);
   });
+  // handling mode ends on Escape wherever focus is (e.g. still on the button that started it)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !stage.classList.contains('is-handling') || e.defaultPrevented) return;
+    setHandling(false); e.preventDefault(); handleBtn.focus();
+  });
+  $('#focus-viewer').addEventListener('click', () => { viewerEl.tabIndex = 0; viewerEl.focus(); say('Model focused: arrow keys turn it, plus and minus zoom, Escape leaves.'); });
 
   // ---- touch: one finger scrolls the page unless handling mode is on
   function applyControls() {
@@ -150,11 +183,11 @@ function wireViewer(mod) {
     canvas.style.touchAction = coarse && !handling ? 'pan-y' : 'none';
   }
   applyControls();
+  coarseMQ.addEventListener('change', () => { coarse = coarseMQ.matches; if (!coarse) stage.classList.remove('is-handling'); applyControls(); });
   const handleBtn = $('#handle-toggle');
   function setHandling(on) {
     stage.classList.toggle('is-handling', on);
     handleBtn.setAttribute('aria-pressed', String(on));
-    handleBtn.textContent = on ? 'Done' : 'Turn the model';
     applyControls();
     say(on ? 'Turning the model: drag to turn it, pinch to zoom.' : 'Done turning the model.');
   }
@@ -162,11 +195,16 @@ function wireViewer(mod) {
   $$('.tool[data-zoom]').forEach((b) => b.addEventListener('click', () => { v.markInput(); v.dollyBy(b.dataset.zoom === 'in' ? 0.88 : 1.14); }));
 
   // ---- stage visibility (auto-rotate needs >= 50%; handling mode ends off-screen)
+  const headH = () => parseFloat(getComputedStyle(root).getPropertyValue('--head')) || 40;
   new IntersectionObserver((es) => {
-    for (const e of es) stageVisible = e.intersectionRatio;
+    for (const e of es) stageVisible = e.isIntersecting ? e.intersectionRatio : 0;
     if (stageVisible === 0 && stage.classList.contains('is-handling')) setHandling(false);
     updateAuto();
-  }, { threshold: [0, 0.5, 1] }).observe(stage);
+  }, { threshold: [0, 0.5, 1], rootMargin: `-${headH()}px 0px 0px 0px` }).observe(stage);
+  // the zoom tools are pinned over the stage only while the instrument is on screen
+  new IntersectionObserver((es) => {
+    for (const e of es) root.classList.toggle('handle-on', e.isIntersecting);
+  }, { threshold: 0, rootMargin: `-${headH()}px 0px 0px 0px` }).observe($('#handle'));
   document.addEventListener('visibilitychange', updateAuto);
 
   // ---- panel
@@ -174,15 +212,17 @@ function wireViewer(mod) {
 
   // ---- station label
   const stName = $('#station-name');
-  v.on('station-start', (id, st) => { stName.textContent = id ? st.name : 'Free'; syncViews(id); });
+  v.on('station-start', (id, st) => { stName.textContent = id ? st.name : 'Free'; syncViews(id); stationLamp(id, st); });
   v.on('station', (id, st) => { stName.textContent = id ? st.name : 'Free'; syncViews(id); });
-  v.on('free', () => { stName.textContent = 'Free'; syncViews(null); });
+  v.on('free', () => { stName.textContent = 'Free'; syncViews(null); stationLamp(null, null); });
   v.on('contextlost', () => { poster.hidden = false; poster.removeAttribute('aria-hidden'); });
   v.on('contextrestored', () => { poster.hidden = true; });
 
   // ---- steps
   observeSteps();
+  narrowMQ.addEventListener('change', () => { observeSteps(); updateHead(); });
   addEventListener('resize', () => setChromeRegion(regionFor(context)));
+  addEventListener('resize', () => requestAnimationFrame(updateHead));
 
   // ---- deep links
   addEventListener('hashchange', deepLink);
@@ -223,7 +263,23 @@ function settle() {
 
 // ------------------------------------------------------------------ step states (DESIGN §9.6)
 const STEP_STATION = { home: 'overview', s1: 'view-1', s2: 'view-2', s3: 'view-3', s4: 'view-4', plan: 'plan', circle: 'circle' };
-const STEP_LAMP = { s4: [-60, 26], plan: [-45, 55], circle: [0, 68] };
+const STEP_LAMP = { home: [-55, 42], s4: [-60, 26], plan: [-45, 55], circle: [-70, 30] };
+
+// a station may ask for its own lamp (the Elevation needs raking light); it is undone on leaving,
+// and never overrides a lamp the reader has set by hand
+let lampBefore = null, lampTouched = false;
+function stationLamp(id, st) {
+  const v = viewer;
+  if (!v || context !== 'instrument') return;
+  if (st && st.lamp && id) {
+    if (lampTouched) return;
+    if (!lampBefore) lampBefore = { ...v.state.lampGoal };
+    v.setLamp(st.lamp[0], st.lamp[1], { duration: reduced ? 0 : 600 });
+  } else if (lampBefore) {
+    if (!lampTouched) v.setLamp(lampBefore.offset, lampBefore.height, { duration: reduced ? 0 : 600 });
+    lampBefore = null;
+  }
+}
 const CTX = (step) => (step === 'home' ? 'hero' : step === 'instrument' ? 'instrument' : 'story');
 
 function applyStep(step, { instant = false } = {}) {
@@ -236,6 +292,15 @@ function applyStep(step, { instant = false } = {}) {
   context = CTX(step);
   root.classList.toggle('in-instrument', context === 'instrument');
   root.classList.toggle('in-story', context === 'story');
+  if (prevContext === 'instrument' && context !== 'instrument') {
+    lampBefore = null;
+    // the pinned tools hide outside the instrument: do not let focus fall to <body>
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('.stage__tools')) {
+      const h = $(`.step[data-step="${step}"] h3`) || $(`.step[data-step="${step}"] h1`) || $('#h-handle');
+      h.tabIndex = -1; h.focus({ preventScroll: true });
+    }
+  }
   v.setContext(context, { reframe: false });
   setChromeRegion(regionFor(context));
   viewerEl.tabIndex = context === 'story' ? -1 : 0;
@@ -259,7 +324,8 @@ function applyStep(step, { instant = false } = {}) {
   if (step !== 'levels' && v.state.levels > 0) v.setLevels(0, { instant, announce: false });
 
   if (step === 'levels') {
-    const dur = v.setStation('overview', { instant, t: 1, theta: 52 * Math.PI / 180, phi: 55 * Math.PI / 180, announce: false, quiet: true });
+    // steeper (phi is from the vertical): the bands separate on screen as well as in space
+    const dur = v.setStation('overview', { instant, t: 1, theta: 52 * Math.PI / 180, phi: 66 * Math.PI / 180, announce: false, quiet: true });
     v.setLevels(1, { instant, delay: dur * 0.4, announce: false });
     say('Three levels: lifted apart.');
     return;
@@ -283,17 +349,18 @@ function applyStep(step, { instant = false } = {}) {
 
 function snapshot() {
   const v = viewer;
-  return { station: v.state.station, view: v.readView(), levels: v.state.levels, cut: v.state.cutMode, s: v.state.cutS,
-    lamp: { ...v.state.lamp }, drawing: v.state.drawing, guesses: v.state.guesses };
+  return { station: v.state.station, view: v.readView(), fitD: v.fitD, levels: v.state.levels, cut: v.state.cutMode, s: v.state.cutS,
+    lamp: { ...(lampBefore || v.state.lampGoal) }, drawing: v.state.drawing, guesses: v.state.guesses };
 }
 function restore(m, instant) {
   const v = viewer;
+  lampBefore = null;
+  v.setLamp(m.lamp.offset, m.lamp.height, { duration: instant ? 0 : 600 });   // before the station, which may bring its own lamp
   if (m.station) v.setStation(m.station, { instant, announce: false });
-  else v.goToView({ ...m.view, region: regionFor('instrument') }, { instant });
+  else v.goToView({ ...m.view, region: regionFor('instrument') }, { instant, fit: m.fitD });
   v.setLevels(m.levels, { instant, announce: false });
   if (m.cut !== 'none') v.setCut(m.cut, m.s, { instant, announce: false });
   else v.setCut('none', m.s, { instant: true, announce: false });
-  v.setLamp(m.lamp.offset, m.lamp.height, { duration: instant ? 0 : 600 });
   v.setDrawing(m.drawing, { announce: false }).then(() => m.guesses && v.setGuesses(true, { announce: false }));
   v.setRegulating(false, { instant: true });
 }
@@ -303,11 +370,13 @@ function updateAuto() {
   viewer.setAutoRotateAllowed(activeStep === 'home' && stageVisible >= 0.5 && !document.hidden && !reduced);
 }
 
+let stepIO = null;
 function observeSteps() {
   const steps = $$('.step[data-step]');
   let pending = 0;
-  const band = innerWidth < 900 ? '-68% 0px -22% 0px' : '-45% 0px -45% 0px';
-  const io = new IntersectionObserver((entries) => {
+  if (stepIO) stepIO.disconnect();
+  const band = narrowMQ.matches ? '-68% 0px -22% 0px' : '-45% 0px -45% 0px';
+  const io = stepIO = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       const step = e.target.dataset.step;
@@ -356,11 +425,17 @@ function wirePanel(mod) {
     const n = Math.round(t * 100);
     lvRange.value = n; lvRange.setAttribute('aria-valuetext', lvWords(n));
     lvBtn.setAttribute('aria-pressed', String(n > 0));
-    lvBtn.textContent = n > 0 ? 'Set them down' : 'Lift the levels';
   };
   lvBtn.addEventListener('click', () => { v.markInput(); const on = lvBtn.getAttribute('aria-pressed') !== 'true'; v.setLevels(on ? 1 : 0, { refit: true }); syncLevels(on ? 1 : 0); });
   lvRange.addEventListener('input', () => { v.markInput(); const t = lvRange.value / 100; v.setLevels(t, { instant: true, announce: false }); syncLevels(t); });
-  lvRange.addEventListener('change', () => say(`Separation: ${lvWords(Number(lvRange.value)).toLowerCase()}.`, { throttle: true }));
+  // a focused slider already speaks its aria-valuetext; announce only drags, once they settle
+  const viaKeys = new WeakSet();
+  for (const el of $$('#panel input[type="range"]')) {
+    el.addEventListener('keydown', () => viaKeys.add(el));
+    el.addEventListener('pointerdown', () => viaKeys.delete(el));
+  }
+  const fromPointer = (el) => !viaKeys.has(el);
+  lvRange.addEventListener('change', () => { if (fromPointer(lvRange)) say(`Separation: ${lvWords(Number(lvRange.value)).toLowerCase()}.`, { settle: true }); });
   v.on('levels-target', syncLevels);
 
   // cut
@@ -386,7 +461,7 @@ function wirePanel(mod) {
     v.setCut(mode, mode === 'none' ? v.state.cutS : DEFAULT_S[mode], { suggest: true, blade: mode !== 'none' });
   }));
   cutRange.addEventListener('input', () => { v.markInput(); v.setCut(v.state.cutMode, cutRange.value / 100, { instant: true, blade: true, announce: false }); });
-  cutRange.addEventListener('change', () => say(`${v.cutWords(v.state.cutMode, cutRange.value / 100)}.`, { throttle: true }));
+  cutRange.addEventListener('change', () => { if (fromPointer(cutRange)) say(`${v.cutWords(v.state.cutMode, cutRange.value / 100)}.`, { settle: true }); });
   v.on('cut', syncCut);
   syncCut('none', 0.69);
 
@@ -398,10 +473,10 @@ function wirePanel(mod) {
     dir.setAttribute('aria-valuetext', W.dir(o)); height.setAttribute('aria-valuetext', W.height(h));
     readout.textContent = `${W.dir(o)}, ${W.height(h).toLowerCase()}.`;
   };
-  const lampInput = () => { v.markInput(); v.setLamp(Number(dir.value), Number(height.value)); syncLamp(Number(dir.value), Number(height.value)); };
+  const lampInput = () => { v.markInput(); lampTouched = true; v.setLamp(Number(dir.value), Number(height.value)); syncLamp(Number(dir.value), Number(height.value)); };
   dir.addEventListener('input', lampInput); height.addEventListener('input', lampInput);
-  const lampSay = () => say(`Lamp ${W.dir(Number(dir.value)).toLowerCase()}, ${W.height(Number(height.value)).toLowerCase()}.`, { throttle: true });
-  dir.addEventListener('change', lampSay); height.addEventListener('change', lampSay);
+  const lampSay = (el) => () => { if (fromPointer(el)) say(`Lamp ${W.dir(Number(dir.value)).toLowerCase()}, ${W.height(Number(height.value)).toLowerCase()}.`, { settle: true }); };
+  dir.addEventListener('change', lampSay(dir)); height.addEventListener('change', lampSay(height));
   v.on('lamp', (l) => syncLamp(l.offset, l.height));
 
   // drawing
@@ -412,7 +487,7 @@ function wirePanel(mod) {
   v.on('guesses', (on) => { gBtn.setAttribute('aria-pressed', String(on)); legend.hidden = !on; });
 
   // reset
-  $('#reset').addEventListener('click', () => { v.markInput(); v.reset(); });
+  $('#reset').addEventListener('click', () => { v.markInput(); lampTouched = false; lampBefore = null; v.reset(); });
   v.on('reset', () => { syncLevels(0); syncCut('none', 0.69); syncLamp(v.LAMP_DEFAULT.offset, v.LAMP_DEFAULT.height); });
 }
 

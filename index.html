@@ -9,11 +9,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Board and Card — A study model, rebuilt in three dimensions">
 <meta property="og:description" content="A three-dimensional reconstruction of an architectural study model in tan board and dark card. Proportions approximate.">
-<meta property="og:image" content="assets/img/render/og.png">
+<link rel="canonical" href="https://yishaisilver.github.io/architectural/">
+<meta property="og:url" content="https://yishaisilver.github.io/architectural/">
+<meta property="og:image" content="https://yishaisilver.github.io/architectural/assets/img/render/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A rendering of the reconstructed study model: tan board walls and dark card floors on pale paper.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yishaisilver.github.io/architectural/assets/img/render/og.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='21' cy='20' r='5.5' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='32' height='32' fill='%233E362C' mask='url(%23m)'/%3E%3Cpath d='M5 9h22M5 9v14M9 27L27 9' stroke='%23E4CBA5' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/model/model.json" as="fetch" crossorigin>
@@ -23,8 +26,10 @@
     var h = d.documentElement; h.className += ' js';
     if (matchMedia('(prefers-reduced-motion: no-preference)').matches) h.className += ' motion-ok';
     if (/[?&]render=/.test(location.search)) h.className += ' render-mode';
-    window.__viewerFail = function () { if (!/viewer-ready/.test(h.className)) h.className += ' viewer-failed'; };
-    setTimeout(function () { if (!/viewer-ready/.test(h.className) && !/render-mode/.test(h.className)) window.__viewerFail(); }, 8000);
+    window.__viewerFail = function () { if (!/viewer-ready|viewer-failed/.test(h.className)) h.className += ' viewer-failed'; };
+    // a safety net only: if the viewer is still loading after 20 s, show the renders; site.js takes
+    // this back if the viewer does arrive (the real failure signals are nomodule, no WebGL 2 and a failed import)
+    setTimeout(function () { if (!/viewer-ready/.test(h.className) && !/render-mode/.test(h.className)) { h.className += ' viewer-slow'; window.__viewerFail(); } }, 20000);
   })(document);
 </script>
 <script type="importmap">{ "imports": {
@@ -34,6 +39,16 @@
 <link rel="modulepreload" href="assets/vendor/three/addons/controls/OrbitControls.js">
 <link rel="modulepreload" href="assets/js/viewer/index.js">
 <link rel="modulepreload" href="assets/js/viewer/model.js">
+<link rel="modulepreload" href="assets/js/viewer/materials.js">
+<link rel="modulepreload" href="assets/js/viewer/grain.js">
+<link rel="modulepreload" href="assets/js/viewer/tween.js">
+<link rel="modulepreload" href="assets/js/viewer/contact-shadow.js">
+<link rel="modulepreload" href="assets/js/viewer/cut.js">
+<link rel="modulepreload" href="assets/js/viewer/stations.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/shaders/HorizontalBlurShader.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/shaders/VerticalBlurShader.js">
 <script type="module" src="./assets/js/site.js"></script>
 <script nomodule>window.__viewerFail && window.__viewerFail();</script>
 </head>
@@ -52,20 +67,16 @@
 <main>
   <div id="run">
     <div class="stage" id="stage">
-      <img class="stage__poster" src="assets/img/render/home-1600.webp"
-           srcset="assets/img/render/home-800.webp 800w, assets/img/render/home-1600.webp 1600w"
-           sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="1000" fetchpriority="high" decoding="async"
+      <img class="stage__poster" src="assets/img/render/home-1536.webp"
+           srcset="assets/img/render/home-768.webp 768w, assets/img/render/home-1536.webp 1536w"
+           sizes="(min-width: 900px) 58vw, 100vw" width="1536" height="1600" fetchpriority="high" decoding="async"
            alt="Three-dimensional reconstruction of an architectural study model in tan board and dark card, standing on the page.">
       <div class="viewer" id="viewer" tabindex="0" role="group" aria-roledescription="3D viewer" aria-label="Model viewer" aria-describedby="viewer-help">
         <canvas id="canvas" role="img" aria-label="Three-dimensional reconstruction of an architectural study model in tan board and dark card, standing on the page." aria-describedby="model-desc"></canvas>
       </div>
       <div class="stage__levels" aria-hidden="true"></div>
       <p class="stage__station label" aria-hidden="true">View · <span id="station-name">Overview</span></p>
-      <div class="stage__tools" role="group" aria-label="Viewer tools">
-        <button type="button" class="tool" data-zoom="out" aria-label="Zoom out">−</button>
-        <button type="button" class="tool" data-zoom="in" aria-label="Zoom in">+</button>
-        <button type="button" class="tool tool--handle" id="handle-toggle" aria-pressed="false">Turn the model</button>
-      </div>
+      <p class="stage__keys label" aria-hidden="true">Arrows turn · Shift moves · + − zoom · 0–6 views · R resets · Esc leaves</p>
       <p class="stage__caption">Reconstruction · proportions approximate</p>
     </div>
 
@@ -79,7 +90,7 @@
             <p class="caption">A reconstruction from four photographs. Proportions are approximate, and the photographs are not shown.</p>
             <details class="describe">
               <summary>Describe the model in words</summary>
-              <p id="model-desc">A study model made of tan board walls and dark card floors, with no roof and no base. A long bar of rooms runs across the front; over one end lies a deck of paler board. A large rectangular room is turned against the bar and held above the table at one corner; a stair of scored card runs along its outer wall between a landing and a lower floor. Behind the bar, a long wall on the turned grid ends in a sharp point, and two tall folded wall planes hold a low terrace with a circle cut through its floor. It reads as roughly three levels. This is a reconstruction from photographs; its proportions are approximate.</p>
+              <p id="model-desc">A study model made of tan board walls and dark card floors, with no roof and no base. A long bar of rooms runs across the front; over one end lies a deck of paler board. A large rectangular room is turned against the bar and held above the table at one corner; a stair of scored card runs along its outer wall between a landing and a floor at its other end. Behind the bar, a long wall on the turned grid ends in a sharp point, and two tall folded wall planes hold a low terrace with a circle cut through its floor. It reads as roughly three levels. This is a reconstruction from photographs; its proportions are approximate.</p>
             </details>
           </div>
         </div>
@@ -93,49 +104,49 @@
             <p class="numeral" aria-hidden="true">1</p>
             <h3>Over the deck</h3>
             <p>The model has no roof, so from above the pale top edges of its walls draw the rooms almost as a plan would. A long bar of rooms runs across the front. Over its right-hand end lies a deck of paler board, which appears to run out past the level beneath it.</p>
-          </div></div>
+          </div><noscript><img class="step__render" src="assets/img/render/step-1-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the deck."></noscript></div>
         </article>
         <article class="step" data-step="s2" data-name="Over the stair">
           <div class="grid"><div class="step__text panel-text">
             <p class="numeral" aria-hidden="true">2</p>
             <h3>Over the stair</h3>
-            <p>From the other side, a long wall carries a band of openings divided by thin mullions. A large rectangular room is turned against the bar. Along its outer wall, a stair of scored dark card runs between a landing at the room’s corner and a lower floor; beside the landing stands a small walled triangle.</p>
-          </div></div>
+            <p>From the other side, a long wall carries a band of openings divided by thin mullions. A large rectangular room is turned against the bar. Along its outer wall, a stair of scored dark card runs between a landing at the room’s corner and a floor at its other end; beside the landing stands a small walled triangle.</p>
+          </div><noscript><img class="step__render" src="assets/img/render/step-2-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the stair and the large turned room."></noscript></div>
         </article>
         <article class="step" data-step="s3" data-name="Over the terrace">
           <div class="grid"><div class="step__text panel-text">
             <p class="numeral" aria-hidden="true">3</p>
             <h3>Over the terrace</h3>
             <p>From here the two directions are easiest to see. The large room, and a long wall that ends in a sharp point, follow one grid; the bar follows another, turned against it. Where they meet they leave triangular spaces that no room fills. Two tall wall planes fold away from the end of the bar and hold a low terrace between them.</p>
-          </div></div>
+          </div><noscript><img class="step__render" src="assets/img/render/step-3-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the terrace and the folded planes."></noscript></div>
         </article>
         <article class="step" data-step="s4" data-name="At the table">
           <div class="grid"><div class="step__text panel-text">
             <p class="numeral" aria-hidden="true">4</p>
             <h3>At the table</h3>
             <p>At table height, the upper box is held out past the level beneath it, with only the table under its end. A high slot is cut into its long wall, and a lower opening appears to follow a fold in the wall. Under the pale deck, a recessed level opens to the back through a row of three high lights over two framed openings.</p>
-          </div></div>
+          </div><noscript><img class="step__render" src="assets/img/render/step-4-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction at table height, looking at the long face."></noscript></div>
         </article>
         <article class="step" data-step="plan" data-name="Plan">
           <div class="grid"><div class="step__text panel-text">
             <p class="numeral" aria-hidden="true">5</p>
             <h3>Plan</h3>
             <p>Cut through and drawn in line, the model becomes a plan, and the two grids show. Hairlines extend its walls: gray for the grid of the bar, tan for the turned grid. In this reconstruction the turned grid is set at forty-five degrees to the first; the photographs suggest it, but cannot fix it.</p>
-          </div></div>
+          </div><noscript><img class="step__render" src="assets/img/render/step-5-1200.webp" width="1200" height="900" loading="lazy" alt="Line drawing of the reconstruction cut in plan, with its regulating lines."></noscript></div>
         </article>
         <article class="step" data-step="levels" data-name="Three levels">
           <div class="grid"><div class="step__text panel-text">
             <p class="numeral" aria-hidden="true">6</p>
             <h3>Three levels</h3>
             <p>Lifted apart at its floors, it reads as roughly three levels: a lower level close to the table, a middle level shared by the bar and the large room, and the pale deck on top. Some walls rise through all three. Parts of the middle level are held above the table with nothing beneath them.</p>
-          </div></div>
+          </div><noscript><img class="step__render" src="assets/img/render/step-6-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction lifted apart into roughly three levels."></noscript></div>
         </article>
         <article class="step" data-step="circle" data-name="A round hole">
           <div class="grid"><div class="step__text panel-text">
             <p class="numeral" aria-hidden="true">7</p>
             <h3>A round hole</h3>
-            <p>On the low terrace, a circle is cut clean through the floor. In the model, the tablecloth shows through it; here, the page does, and the lamp lights a disc of paper inside it. Among so many straight cuts, it reads as the most deliberate one.</p>
-          </div></div>
+            <p>On the low terrace, a circle is cut clean through the floor. In the model, the tablecloth shows through it; here, the page does. Among so many straight cuts, it reads as the most deliberate one.</p>
+          </div><noscript><img class="step__render" src="assets/img/render/step-7-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the circle cut through the low terrace, with the paper showing through."></noscript></div>
         </article>
       </section>
 
@@ -156,6 +167,7 @@
                   <button type="button" data-station="plan" aria-pressed="false"><span class="k">5</span> Plan</button>
                   <button type="button" data-station="elevation" aria-pressed="false"><span class="k">6</span> Elevation</button>
                 </div>
+                <button type="button" class="toggle fine-only" id="focus-viewer">Turn it with the keyboard</button>
               </fieldset>
 
               <fieldset class="group">
@@ -184,13 +196,15 @@
 
               <fieldset class="group">
                 <legend class="label">Lamp</legend>
-                <div class="range">
-                  <label for="lamp-dir">Direction</label>
-                  <input type="range" id="lamp-dir" min="-180" max="180" step="1" value="-40" aria-valuetext="From your left">
-                </div>
-                <div class="range">
-                  <label for="lamp-height">Height</label>
-                  <input type="range" id="lamp-height" min="12" max="80" step="1" value="50" aria-valuetext="Middle">
+                <div class="lamp-sliders">
+                  <div class="range">
+                    <label for="lamp-dir">Direction</label>
+                    <input type="range" id="lamp-dir" min="-180" max="180" step="1" value="-40" aria-valuetext="From your left">
+                  </div>
+                  <div class="range">
+                    <label for="lamp-height">Height</label>
+                    <input type="range" id="lamp-height" min="12" max="80" step="1" value="50" aria-valuetext="Middle">
+                  </div>
                 </div>
                 <p class="readout" id="lamp-readout">From your left, middle.</p>
                 <p class="caption">A lamp, not daylight: which way the model would face is not known.</p>
@@ -207,6 +221,11 @@
                 <button type="button" class="toggle" id="reset">Reset everything</button>
               </div>
             </form>
+            <div class="stage__tools" role="group" aria-label="Viewer tools">
+              <button type="button" class="tool" data-zoom="out" aria-label="Zoom out">−</button>
+              <button type="button" class="tool" data-zoom="in" aria-label="Zoom in">+</button>
+              <button type="button" class="tool tool--handle" id="handle-toggle" aria-pressed="false">Turn the model</button>
+            </div>
             <p class="caption help" id="viewer-help">With the model focused: arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, number keys 0 to 6 choose a view, E lifts the levels, D draws it in line, R resets.</p>
             <p class="failed-note">Your browser could not draw the 3D model. The views above are still renders of the same reconstruction.</p>
           </div>
@@ -259,7 +278,7 @@
           <li>Low terrace wall <span class="seen">in two</span></li>
           <li>Terrace wall forming the notch <span class="seen">in two</span></li>
           <li>Landing at one end of the stair <span class="seen">in two</span></li>
-          <li>Straight stair between a landing and a lower floor <span class="seen">in two</span></li>
+          <li>Straight stair between a landing and a floor at its other end <span class="seen">in two</span></li>
           <li>Cross wall closing the upper box <span class="seen">in one</span></li>
         </ul>
         <h3>Placed by guess</h3>
@@ -321,17 +340,5 @@
   <img data-step-render="levels" data-src="assets/img/render/step-6-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the reconstruction lifted apart into roughly three levels.">
   <img data-step-render="circle" data-src="assets/img/render/step-7-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the circle cut through the low terrace, with the paper showing through.">
 </template>
-<noscript>
-  <div class="noscript">
-    <p>Your browser could not draw the 3D model. These views are renders of the same reconstruction.</p>
-    <img src="assets/img/render/step-1-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the deck.">
-    <img src="assets/img/render/step-2-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the stair and the large turned room.">
-    <img src="assets/img/render/step-3-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the terrace and the folded planes.">
-    <img src="assets/img/render/step-4-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction at table height, looking at the long face.">
-    <img src="assets/img/render/step-5-1200.webp" width="1200" height="900" loading="lazy" alt="Line drawing of the reconstruction cut in plan, with its regulating lines.">
-    <img src="assets/img/render/step-6-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction lifted apart into roughly three levels.">
-    <img src="assets/img/render/step-7-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the circle cut through the low terrace, with the paper showing through.">
-  </div>
-</noscript>
 </body>
 </html>

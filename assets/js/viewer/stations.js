@@ -47,7 +47,7 @@ export function buildStations(data, frame, box) {
   const out = new Map();
   const toScene = (p) => frame.v(p[0], p[1], p[2] || 0);
   for (const s of data.stations) {
-    const st = { id: s.id, key: s.key, name: s.name, label: s.label, pad: s.pad ?? 0.1, fovBase: 30, target: center.clone(), storyOnly: !!s.storyOnly };
+    const st = { id: s.id, key: s.key, name: s.name, label: s.label, pad: s.pad ?? 0.1, fovBase: 30, target: center.clone(), storyOnly: !!s.storyOnly, lamp: s.lamp || null };
     if (s.thetaDeg !== undefined && s.position === undefined) {
       st.theta = s.thetaDeg * D2R; st.phi = s.phiDeg * D2R;
       if (s.fovDeg) st.fovBase = s.fovDeg;

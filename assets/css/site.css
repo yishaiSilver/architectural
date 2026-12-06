@@ -57,8 +57,6 @@
   --dur-ui: 160ms;
   --dur-circle: 900ms;
 
-  /* the free region (set by the viewer; defaults approximate the hero) */
-  --fx: 40vw; --fy: var(--head); --fw: 60vw; --fh: calc(100svh - var(--head));
 }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -75,7 +73,6 @@ body {
   font-size: var(--fs-body);
   line-height: 1.55;
   font-optical-sizing: auto;
-  font-variant-numeric: tabular-nums lining-nums;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
@@ -104,7 +101,9 @@ h1, h2, .numeral, #data dd { font-family: var(--f-display); font-weight: 400; fo
 h1 { font-size: var(--fs-display); line-height: 0.92; }
 h2 { font-size: var(--fs-h2); line-height: 1.04; }
 h3 { font-size: var(--fs-h3); line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
-.numeral { font-size: var(--fs-numeral); line-height: 1; color: var(--ink); }
+.numeral { font-size: var(--fs-numeral); line-height: 1; color: var(--ink); font-optical-sizing: none; font-variation-settings: "opsz" 28; }
+/* tabular figures only where numerals align (Inter's tnum also swaps the hyphen for a spaced one) */
+.views .k, .readout, .head__where, .numeral, #data dd, .method__lists .seen { font-variant-numeric: tabular-nums lining-nums; }
 .lead { font-size: var(--fs-lead); line-height: 1.35; color: var(--note); max-width: 46ch; }
 .label { font-size: var(--fs-label); line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--note); }
 .caption { font-size: var(--fs-caption); line-height: 1.4; color: var(--note); max-width: 62ch; }
@@ -124,23 +123,45 @@ p { max-width: 62ch; }
 }
 .head__in { position: relative; height: 100%; width: min(1600px, 100% - 2 * var(--margin)); margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .head__title, .head__where { font-size: var(--fs-label); line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--note); white-space: nowrap; }
-.head__where { overflow: hidden; text-overflow: ellipsis; }
+.head__where { display: flex; min-width: 0; column-gap: 0.45em; }
+#head-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#head-folio { flex: none; }
 .head__rule {
   position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--board);
   left: calc(6 * (100% + var(--gutter)) / 12);
 }
 @media (max-height: 499px) { .head { position: static; } }
 main section, #data, .step { scroll-margin-top: var(--head); }
+#focus-viewer { margin-top: var(--sp-2); }
 
 /* ---------------------------------------------------------------- the run: sticky stage + flow */
 #run { position: relative; }
 .stage {
-  position: sticky; top: 0; z-index: 0;
-  height: 100svh; width: 100%; min-height: 280px;
+  /* stuck below the running head, never under it */
+  position: sticky; top: var(--head); z-index: 0;
+  height: calc(100svh - var(--head)); width: 100%; min-height: 280px;
   overflow: hidden;
+  /* the free region: set by the viewer (site.js) from grid A; these defaults match it before boot,
+     so the poster does not move when the script arrives. Percentages resolve against the stage width. */
+  --gw: min(1600px, 100% - 2 * var(--margin));
+  --col: calc((var(--gw) - 11 * var(--gutter)) / 12);
+  --fx: calc((100% - var(--gw)) / 2 + 5 * (var(--col) + var(--gutter)) - var(--gutter) / 2);
+  --fy: 0px; --fw: calc(100% - var(--fx)); --fh: 100%;
 }
+@media (min-width: 900px) and (max-width: 1199px) {
+  .stage { --fx: calc((100% - var(--gw)) / 2 + 6 * (var(--col) + var(--gutter)) - var(--gutter) / 2); }
+}
+@media (min-width: 900px) and (max-height: 499px) { .stage { top: 0; height: 100svh; } .run__flow { margin-top: -100svh; } }
 .viewer { position: absolute; inset: 0; }
 .viewer:focus-visible { outline: 2px solid var(--ink); outline-offset: -6px; }
+/* in the instrument the model never runs under the panel: the canvas stops at the column line */
+@media (min-width: 900px) { html.in-instrument .viewer { clip-path: inset(0 0 0 var(--fx)); } }
+.stage__keys {
+  /* a key hint under the station label, shown only while the viewer has keyboard focus */
+  position: absolute; left: calc(var(--fx) + var(--sp-3)); top: calc(var(--fy) + var(--sp-3) + 22px); z-index: 3; margin: 0;
+  max-width: calc(var(--fw) - 48px); opacity: 0; pointer-events: none; transition: opacity var(--dur-ui) var(--ease-blade);
+}
+.viewer:focus-visible ~ .stage__keys { opacity: 1; }
 .viewer canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; }
 html.viewer-ready .viewer canvas { opacity: 1; }
 html.motion-ok.viewer-ready .viewer canvas { transition: opacity 300ms linear; }
@@ -162,13 +183,14 @@ html.motion-ok.viewer-ready .viewer canvas { transition: opacity 300ms linear; }
   opacity: 0; transition: opacity var(--dur-ui) var(--ease-blade);
 }
 .stage__tools {
-  position: absolute; right: var(--sp-3); bottom: calc(var(--sp-3) + 28px); z-index: 3;
+  /* in the DOM after the panel (keyboard order); pinned over the stage's corner while the instrument is on screen */
+  position: fixed; right: var(--sp-3); bottom: calc(var(--sp-3) + 28px); z-index: 3;
   display: flex; gap: 0; visibility: hidden;
 }
 html.in-instrument .stage__station { opacity: 1; }
-html.in-instrument .stage__tools { visibility: visible; }
+html.in-instrument.handle-on .stage__tools { visibility: visible; }
 .tool {
-  min-width: 44px; min-height: 44px; padding: 0 12px;
+  min-width: 44px; min-height: 44px; padding: 0 12px; background-color: var(--paper);
   font-size: var(--fs-ui); line-height: 20px; font-weight: 500;
   border-bottom: 1px solid var(--card);
   transition: color var(--dur-ui) var(--ease-blade), background-color var(--dur-ui) var(--ease-blade);
@@ -184,12 +206,15 @@ html.in-instrument .stage__tools { visibility: visible; }
 .level-label {
   position: absolute; left: 0; top: 0; translate: -100% -50%;
   font-size: var(--fs-label); line-height: 16px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--note);
-  white-space: nowrap; padding-right: 32px;
+  white-space: nowrap; padding-right: calc(var(--lead, 24px) + 8px);
 }
-.level-label::after { content: ""; position: absolute; right: 4px; top: 50%; width: 24px; border-top: 1px solid var(--card); }
+.level-label::after { content: ""; position: absolute; right: 4px; top: 50%; width: var(--lead, 24px); border-top: 1px solid var(--card); }
+/* small stages: labels sit at the right edge, without leaders */
+.stage__levels.is-compact .level-label { translate: -100% -50%; padding-right: 0; }
+.stage__levels.is-compact .level-label::after { display: none; }
 
-.run__flow { position: relative; z-index: 1; margin-top: -100svh; pointer-events: none; }
-.panel-text, .instrument__col, .run__flow details, .run__flow a { pointer-events: auto; }
+.run__flow { position: relative; z-index: 1; margin-top: calc(-100svh + var(--head)); pointer-events: none; }
+.panel-text, .instrument__col, .run__flow details, .run__flow a, .stage__tools { pointer-events: auto; }
 
 /* hero */
 .hero { min-height: 100svh; display: flex; align-items: flex-end; padding-bottom: 12svh; }
@@ -228,30 +253,33 @@ html.in-instrument .stage__tools { visibility: visible; }
 .instrument__col { grid-column: 1 / 4; }
 .instrument__col > .lead { margin-top: var(--sp-2); margin-bottom: var(--sp-5); }
 .panel { display: grid; gap: 0; }
-.group { display: grid; gap: var(--sp-1); padding-block: var(--sp-3) var(--sp-4); border-top: 1px solid var(--card); }
+.group { display: grid; gap: var(--sp-1); padding-block: var(--sp-2) var(--sp-3); border-top: 1px solid var(--card); }
 .group > legend { float: left; width: 100%; margin-bottom: var(--sp-1); }
 .group--reset { padding-bottom: var(--sp-2); }
 .panel button {
-  min-height: 44px; padding: 8px 10px 8px 0; text-align: left;
+  min-height: 44px; padding: 8px 10px; text-align: left;
   font-size: var(--fs-ui); line-height: 20px; font-weight: 500;
   border-bottom: 1px solid var(--card);
   transition: color var(--dur-ui) var(--ease-blade), background-color var(--dur-ui) var(--ease-blade);
 }
 .panel button:hover:not(:disabled) { color: var(--board-deep); }
-.panel button[aria-pressed="true"] { background-color: var(--card); color: var(--paper); padding-left: 10px; }
+.panel button[aria-pressed="true"] { background-color: var(--card); color: var(--paper); }
 .panel button[aria-pressed="true"]:hover { color: var(--paper); }
 .panel button:disabled { color: var(--note); cursor: default; opacity: 0.75; }
 .views { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--sp-2); }
 .views .k { display: inline-block; width: 1.4em; color: var(--board-deep); font-variant-numeric: tabular-nums; }
 .views button[aria-pressed="true"] .k { color: var(--edge); }
 .toggle { justify-self: start; min-width: 44px; }
-.segments { display: flex; flex-wrap: wrap; }
-.segments button { flex: 1 1 auto; padding-inline: 10px; text-align: center; }
-.segments button + button { border-left: 1px solid var(--board); }
+.segments { display: grid; grid-template-columns: 1fr 1fr; }
+.segments button { padding-inline: 10px; text-align: center; }
+.segments button:nth-child(even) { border-left: 1px solid var(--board); }
 .range { display: grid; gap: 0; margin-top: var(--sp-1); position: relative; }
 .range label { font-size: var(--fs-ui); line-height: 20px; font-weight: 500; }
 .readout { font-size: var(--fs-caption); color: var(--note); margin-top: var(--sp-1); }
 .guesses-legend { margin-top: var(--sp-1); }
+@media (min-width: 1200px) {
+  .lamp-sliders { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--sp-2); }
+}
 .help { margin-top: var(--sp-4); max-width: 36ch; }
 .failed-note { display: none; }
 
@@ -272,6 +300,8 @@ input[type="range"]:hover:not(:disabled)::-moz-range-thumb { background: var(--p
 .ticks { position: relative; height: 22px; margin-top: -12px; }
 .ticks span { position: absolute; top: 0; translate: -50% 0; padding-top: 10px; font-size: var(--fs-label); line-height: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--note); white-space: nowrap; }
 .ticks span::before { content: ""; position: absolute; left: 50%; top: 0; height: 8px; border-left: 1px solid var(--board); }
+.ticks span:first-child { translate: -9px 0; }
+.ticks span:first-child::before { left: 9px; }
 .ticks[hidden] { display: none; }
 
 /* ---------------------------------------------------------------- method */
@@ -329,20 +359,33 @@ html.js.motion-ok #data.is-open :is(.floor, .ring) { transition: --r var(--dur-c
   .instrument__col { grid-column: 1 / 5; }
 }
 
+/* short desktop viewports: step 1 carries the section title too */
+@media (min-width: 900px) and (max-height: 780px) {
+  .step__text .lead { margin-bottom: var(--sp-3); }
+  .numeral { font-size: clamp(2.5rem, 6vh, 5.625rem); }
+  .story .step { padding-block: calc(var(--head) + var(--sp-3)) var(--sp-3); }
+}
+
 /* ---------------------------------------------------------------- < 900: stage on top, text beneath */
 @media (max-width: 899px) {
   :root { --margin: 20px; --gutter: 16px; }
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .head__rule { display: none; }
+  /* focus and anchors land below the sticky stage, never behind it (WCAG 2.4.11) */
+  html { scroll-padding-top: calc(var(--head) + max(56svh, 280px) + 8px); }
+  main section, #data, .step { scroll-margin-top: 0; }
   .stage {
     top: var(--head); height: 56svh; z-index: 5; margin-top: var(--head);
     background: var(--paper) url("../img/grain.png") repeat fixed;
     border-bottom: 1px solid var(--card);
+    --fx: 0px; --fy: 0px; --fw: 100%; --fh: 100%;
   }
   .stage__caption { right: var(--sp-2); bottom: var(--sp-1); }
   .stage__station { left: var(--sp-2); top: var(--sp-2); }
-  .stage__tools { right: var(--sp-2); bottom: calc(var(--sp-1) + 24px); }
-  .run__flow { margin-top: 0; pointer-events: auto; }
+  .stage__keys { left: var(--sp-2); top: calc(var(--sp-2) + 22px); max-width: calc(100% - 32px); }
+  .stage__tools { right: var(--sp-2); bottom: auto; top: calc(var(--head) + max(56svh, 280px) - 44px - var(--sp-1) - 24px); z-index: 6; }
+  /* no stacking context here, so the pinned tools can sit over the stage */
+  .run__flow { margin-top: 0; pointer-events: auto; z-index: auto; }
   .hero { min-height: 0; padding-block: var(--sp-5) var(--sp-6); display: block; }
   .hero__text { grid-column: 1 / -1; padding-top: 0; }
   .story .step { min-height: 80svh; padding-block: var(--sp-5); align-items: flex-start; }
@@ -359,8 +402,8 @@ html.js.motion-ok #data.is-open :is(.floor, .ring) { transition: --r var(--dur-c
 }
 
 /* ---------------------------------------------------------------- fallbacks */
-html.viewer-failed .stage { position: relative; height: auto; min-height: 0; }
-html.viewer-failed .stage .viewer, html.viewer-failed .stage__tools, html.viewer-failed .stage__station { display: none; }
+html.viewer-failed .stage { position: relative; top: auto; height: auto; min-height: 0; }
+html.viewer-failed .stage .viewer, html.viewer-failed .stage__tools, html.viewer-failed .stage__station, html.viewer-failed .stage__levels { display: none; }
 html.viewer-failed .stage__poster { position: relative; left: auto; top: auto; width: 100%; height: auto; max-height: 80svh; margin-top: var(--head); }
 html.viewer-failed .stage__caption { position: static; margin: var(--sp-1) var(--margin) 0 auto; text-align: right; }
 html.viewer-failed .run__flow { margin-top: 0; pointer-events: auto; }
@@ -370,9 +413,45 @@ html.viewer-failed .step__render { display: block; grid-column: 5 / 13; align-se
 html.viewer-failed .panel, html.viewer-failed .help, html.viewer-failed .instrument__col > .lead { display: none; }
 html.viewer-failed .failed-note { display: block; margin-top: var(--sp-3); }
 html.viewer-failed .instrument { min-height: 0; }
-@media (max-width: 899px) { html.viewer-failed .step__render { grid-column: 1 / -1; margin-top: var(--sp-3); } }
-.noscript { width: min(1600px, 100% - 2 * var(--margin)); margin: var(--sp-6) auto; display: grid; gap: var(--sp-4); }
-.noscript img { max-width: 900px; }
+
+/* landscape phones: the head is static, so the stage takes the left half and the text the right */
+@media (max-width: 899px) and (max-height: 499px) {
+  html { scroll-padding-top: 0; }
+  #run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .stage { grid-column: 1; grid-row: 1; top: 0; margin-top: 0; height: 100svh; min-height: 0; border-bottom: 0; border-right: 1px solid var(--card); }
+  .run__flow { grid-column: 2; grid-row: 1; }
+  .stage__tools { top: auto; bottom: calc(var(--sp-1) + 24px); right: calc(50% + var(--sp-2)); }
+  html.viewer-failed #run { display: block; }
+}
+
+html.viewer-failed .hero__how, html.viewer-failed .skip[href="#handle"], html.viewer-failed .stage__keys { display: none; }
+@media (max-width: 899px) {
+  html.viewer-failed .step__render { grid-column: 1 / -1; margin-top: var(--sp-3); }
+  html.viewer-failed .stage__poster { margin-top: 0; }
+  html.viewer-failed { scroll-padding-top: var(--head); }
+  html.viewer-failed main section, html.viewer-failed .step { scroll-margin-top: 0; }
+}
+
+/* no JavaScript: the same as a failed viewer, with the renders inside each step (noscript) */
+html:not(.js) .stage { position: relative; top: auto; height: auto; min-height: 0; }
+html:not(.js) .viewer, html:not(.js) .stage__tools, html:not(.js) .stage__station, html:not(.js) .stage__keys,
+html:not(.js) .panel, html:not(.js) .help, html:not(.js) .hero__how, html:not(.js) .instrument__col > .lead,
+html:not(.js) .skip[href="#handle"] { display: none; }
+html:not(.js) .stage__poster { position: relative; left: auto; top: auto; width: 100%; height: auto; max-height: 80svh; margin-top: var(--head); }
+html:not(.js) .stage__caption { position: static; margin: var(--sp-1) var(--margin) 0 auto; text-align: right; }
+html:not(.js) .run__flow { margin-top: 0; pointer-events: auto; }
+html:not(.js) .hero { min-height: 0; padding-top: var(--sp-5); }
+html:not(.js) .story .step { min-height: 0; padding-block: var(--sp-6); }
+html:not(.js) .step .grid > noscript { display: block; grid-column: 5 / 13; align-self: center; }
+html:not(.js) .step__render { display: block; }
+html:not(.js) .failed-note { display: block; margin-top: var(--sp-3); }
+html:not(.js) .instrument { min-height: 0; }
+@media (max-width: 899px) {
+  html:not(.js) { scroll-padding-top: var(--head); }
+  html:not(.js) main section, html:not(.js) .step { scroll-margin-top: 0; }
+  html:not(.js) .step .grid > noscript { grid-column: 1 / -1; margin-top: var(--sp-3); }
+  html:not(.js) .stage__poster { margin-top: 0; }
+}
 
 /* ---------------------------------------------------------------- render mode (fallback renders) */
 html.render-mode body > *:not(main), html.render-mode .run__flow, html.render-mode #method,
@@ -380,3 +459,4 @@ html.render-mode .stage > :not(.viewer) { display: none !important; }
 html.render-mode .stage { position: fixed; left: 0; top: 0; width: var(--rw, 100vw); height: var(--rh, 100vh); min-height: 0; margin: 0; background: none; border: 0; }
 html.render-mode, html.render-mode body { background: transparent; }
 html.render-mode.paper, html.render-mode.paper body { background: var(--paper) url("../img/grain.png") repeat; }
+html.viewer-failed .step__text, html:not(.js) .step__text { align-content: center; }

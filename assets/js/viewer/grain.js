@@ -45,11 +45,11 @@ export function makeGrain(renderer, size = 256) {
   const tex = new THREE.DataTexture(data, size, size, THREE.RedFormat, THREE.UnsignedByteType);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.NoColorSpace;
-  tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  tex.anisotropy = 1;   // anisotropic filtering drew the fine tooth as oriented streaks on large walls
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
-  tex.repeat.set(1 / 32, 1 / 32);
+  tex.repeat.set(1 / 192, 1 / 192);   // about one texel per screen pixel at the Overview: a tooth, not a pattern
   tex.needsUpdate = true;
   tex.name = 'grain';
   return tex;

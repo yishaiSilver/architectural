@@ -52,7 +52,7 @@ export async function createViewer(opts) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.6;
+  scene.environmentIntensity = 0.5;
   pmrem.dispose();
 
   // ------------------------------------------------------------ data + geometry
@@ -133,7 +133,7 @@ export async function createViewer(opts) {
   scene.add(contact.group);
   scene.add(cut.group);
 
-  const key = new THREE.DirectionalLight(0xfff1de, 1.9);
+  const key = new THREE.DirectionalLight(0xfff1de, 1.3);
   key.name = 'lamp';
   key.castShadow = true;
   const shadowSize = lowTier ? 1024 : 2048;
@@ -156,7 +156,7 @@ export async function createViewer(opts) {
   controls.minPolarAngle = MIN_POLAR;
   controls.maxPolarAngle = MAX_POLAR;
   controls.cursor.copy(center);
-  controls.maxTargetRadius = 1.0 * R;
+  controls.maxTargetRadius = 0.6 * R;
   controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   controls.autoRotate = false;
@@ -171,7 +171,7 @@ export async function createViewer(opts) {
   const state = {
     station: null, context: 'hero',
     levels: 0, cutMode: 'none', cutS: 0.69,
-    lamp: { ...LAMP_DEFAULT }, drawing: false, guesses: false,
+    lamp: { ...LAMP_DEFAULT }, lampGoal: { ...LAMP_DEFAULT }, drawing: false, guesses: false,
     fov: 30, region: { x: 0, y: 0, w: 1, h: 1 }, W: 1, H: 1, exact: false,
   };
   let regionFn = opts.regionFn || (() => ({ x: 0, y: 0, w: state.W, h: state.H }));
@@ -260,9 +260,18 @@ export async function createViewer(opts) {
   function angleBetween(a, b) { return dirFrom(a.theta, a.phi).angleTo(dirFrom(b.theta, b.phi)) / D2R; }
 
   let fitD = 10;
-  function tweenView(to, { instant = false, duration, ease = easeInOutCubic, onDone } = {}) {
+  // zoom limits hang on the last fit distance; the instrument keeps the model clear of the panel
+  const limits = () => ({ min: (state.context === 'instrument' ? 0.6 : 0.35) * fitD, max: 2.0 * fitD });
+  function applyLimits() {
+    const l = limits();
+    controls.minDistance = l.min; controls.maxDistance = l.max;
+  }
+  function freeLimits() { controls.minDistance = 0; controls.maxDistance = Infinity; }
+  function tweenView(to, { instant = false, duration, ease = easeInOutCubic, onDone, fit } = {}) {
     const from = readView();
     resetControlsMotion();
+    // the tween owns the camera: OrbitControls must not clamp the radius to the old station's limits
+    freeLimits();
     let dur = duration ?? THREE.MathUtils.clamp(900 + 5 * angleBetween(from, to), 900, 1800);
     const ratio = Math.max(from.fov, to.fov) / Math.min(from.fov, to.fov);
     if (duration === undefined && ratio > 2) dur = Math.max(dur, 1300);
@@ -285,7 +294,13 @@ export async function createViewer(opts) {
         });
         lampDirty = true;
       },
-      done: onDone,
+      done: () => {
+        if (fit !== undefined) fitD = fit;
+        // panning stays near the model; a station aimed off-centre (the circle) must not be pulled back
+        controls.maxTargetRadius = Math.max(0.6 * R, to.target.distanceTo(center) + 1e-3);
+        onDone && onDone();
+        applyLimits();
+      },
     });
     invalidate();
     return ms(dur);
@@ -314,11 +329,9 @@ export async function createViewer(opts) {
     const v = stationView(id, { t, theta, phi });
     state.station = st.storyOnly ? null : id;
     const dur = tweenView(v, {
-      instant,
+      instant, fit: v.d,
       onDone: () => {
         onArrive && onArrive();
-        fitD = v.d;
-        controls.minDistance = 0.35 * v.d; controls.maxDistance = 2.0 * v.d;
         if (!quiet) emit('station', st.storyOnly ? null : id, st);
         if (say && !st.storyOnly && !quiet) announce(`View: ${st.name}.`);
       },
@@ -335,7 +348,7 @@ export async function createViewer(opts) {
     if (state.context === ctx) return;
     state.context = ctx;
     controls.enablePan = ctx === 'instrument';
-    if (!reframe) return;
+    if (!reframe) { if (!tweens.has('camera')) applyLimits(); return; }
     // the free region changes; keep the view direction and re-centre in the new region
     const v = readView();
     const to = { ...v, region: regionFn(ctx) };
@@ -367,13 +380,13 @@ export async function createViewer(opts) {
       // keep the view direction; frame the lifted (or settled) model
       if (state.station && !stations.get(state.station).hole) {
         const v = stationView(state.station, { t });
-        tweenView(v, { instant, duration: 900 });
+        tweenView(v, { instant, duration: 900, fit: v.d });
       } else {
         const v = readView();
         const region = regionFn(state.context), aspect = region.w / region.h;
         const fov = state.fov < 10 ? state.fov : fovRule(aspect, 30);
         const d = fitDistance({ dir: dirFrom(v.theta, v.phi), target: center, fov, aspect, pad: 0.08, box: currentBox(t), points: fitPoints(t) });
-        tweenView({ ...v, d, fov, target: center.clone(), region }, { instant, duration: 900 });
+        tweenView({ ...v, d, fov, target: center.clone(), region }, { instant, duration: 900, fit: d });
       }
     }
     if (t > 0 && state.cutMode !== 'none') { setCut('none', state.cutS, { instant, announce: false }); if (say) announce('Cut removed.'); }
@@ -435,7 +448,7 @@ export async function createViewer(opts) {
     const dir = dirFrom(theta, phi);
     const d = fitDistance({ dir, target: center, fov, aspect, pad: 0.1, box: currentBox(), points: fitPoints() });
     state.station = null; emit('free');
-    tweenView({ theta, phi, d, fov, target: center.clone(), region }, { instant });
+    tweenView({ theta, phi, d, fov, target: center.clone(), region }, { instant, fit: d });
   }
 
   // ------------------------------------------------------------ lamp
@@ -471,6 +484,7 @@ export async function createViewer(opts) {
   }
   function setLamp(offset, height, { duration = 0, announce: say = false } = {}) {
     const a = { ...state.lamp };
+    state.lampGoal = { offset, height };
     tweens.add('lamp', { duration: ms(duration), update: (e) => {
       state.lamp.offset = a.offset + (offset - a.offset) * e;
       state.lamp.height = a.height + (height - a.height) * e;
@@ -542,7 +556,8 @@ export async function createViewer(opts) {
   // ------------------------------------------------------------ zoom / keys
   function dollyBy(f, { duration = 180 } = {}) {
     const v = readView();
-    const d = THREE.MathUtils.clamp(v.d * f, controls.minDistance || 0, controls.maxDistance || Infinity);
+    const l = limits();
+    const d = THREE.MathUtils.clamp(v.d * f, l.min, l.max);
     state.station = null; emit('free');
     tweenView({ ...v, d }, { duration, ease: easeBlade });
   }
@@ -609,7 +624,8 @@ export async function createViewer(opts) {
       // leave the near-orthographic views with a reverse dolly-zoom, framed height constant
       const v = readView(); const h = 2 * v.d * Math.tan((v.fov * D2R) / 2);
       const region = state.region; const f1 = fovRule(region.w / region.h, 30), f0 = v.fov;
-      tweens.add('fov', { duration: ms(600), update: (e) => {
+      freeLimits();
+      tweens.add('fov', { duration: ms(600), done: () => { fitD = h / (2 * Math.tan((f1 * D2R) / 2)); applyLimits(); }, update: (e) => {
         const fov = f0 + (f1 - f0) * e; state.fov = fov;
         const d = h / (2 * Math.tan((fov * D2R) / 2));
         const off = camera.position.clone().sub(controls.target).setLength(d);
@@ -635,22 +651,53 @@ export async function createViewer(opts) {
 
   // ------------------------------------------------------------ level labels
   const labelEls = labelsEl ? LEVEL_NAMES.map((n) => { const s = document.createElement('span'); s.className = 'level-label'; s.textContent = n; labelsEl.appendChild(s); return s; }) : [];
+  // a few hundred real vertices per band (clamped to the band's heights), so leaders end on the board itself
+  const bandPts = bands.map((band, i) => {
+    const out = [];
+    for (const m of band.meshes) {
+      const pos = m.geometry.attributes.position;
+      const stride = Math.max(1, Math.floor(pos.count / 300));
+      for (let k = 0; k < pos.count; k += stride) {
+        const y = THREE.MathUtils.clamp(pos.getY(k), lo[i] ?? -Infinity, hi[i] ?? Infinity);
+        out.push(new THREE.Vector3(pos.getX(k), y, pos.getZ(k)));
+      }
+    }
+    return out;
+  });
+  const textW = [];
+  const _q = new THREE.Vector3();
   function updateLabels() {
     if (!labelEls.length) return;
-    const show = state.levels >= 0.6 && !state.exact;
+    const reg = state.region;
+    const compact = reg.w < 600;   // small stages: the step text names the levels instead
+    const show = state.levels >= 0.6 && !state.exact && !compact;
     labelsEl.style.opacity = show ? String(Math.min(1, (state.levels - 0.6) / 0.25)) : '0';
     if (!show) return;
     const off = offsets();
-    bands.forEach((band, i) => {
-      if (band.bbox.isEmpty()) return;
+    const rows = bands.map((band, i) => {
+      if (!bandPts[i].length) return null;
+      let minX = Infinity, sy = 0;
+      for (const p of bandPts[i]) {
+        _q.copy(p); _q.y += off[i]; _q.project(camera);
+        const x = ((_q.x + 1) / 2) * state.W; if (x < minX) minX = x;
+      }
       const b = band.bbox.clone().translate(new THREE.Vector3(0, off[i], 0));
-      let minX = Infinity;
-      for (const c of boxCorners(b)) { const p = c.project(camera); minX = Math.min(minX, p.x); }
       const mid = b.getCenter(new THREE.Vector3()).project(camera);
-      let x = ((minX + 1) / 2) * state.W - 12;
-      const y = ((1 - mid.y) / 2) * state.H;
-      x = Math.max(x, (labelEls[i].offsetWidth || 120) + 8);
-      labelEls[i].style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+      sy = ((1 - mid.y) / 2) * state.H;
+      return { minX: minX - 6, y: sy };
+    });
+    labelEls.forEach((el, i) => {
+      if (textW[i] === undefined) { const r = document.createRange(); r.selectNodeContents(el); textW[i] = Math.ceil(r.getBoundingClientRect().width); }
+    });
+    // one column: the labels' right edges line up; each leader runs on to its own level
+    const widest = Math.max(...textW);
+    let S = Math.min(...rows.filter(Boolean).map((r) => r.minX)) - 24;
+    S = Math.max(S, reg.x + widest + 16);
+    rows.forEach((r, i) => {
+      if (!r) return;
+      const lead = Math.max(8, r.minX - S);
+      labelEls[i].style.setProperty('--lead', `${Math.round(lead)}px`);
+      labelEls[i].style.transform = `translate(${Math.round(S + lead)}px, ${Math.round(r.y)}px)`;
     });
   }
 
@@ -669,8 +716,18 @@ export async function createViewer(opts) {
     requestAnimationFrame(frameFn);
   }
   const hideForContact = () => [ground, cut.group, ...(lines ? [lines.blade, lines.reg] : []), ...bands.flatMap((b) => [...b.scores, ...b.group.children.filter((c) => c.isLineSegments2)])];
+  function shadowSoftness() {
+    // PCF taps are radius texels apart: soft at a distance, but stepped ghosts once a close view
+    // magnifies a shadow texel past a few pixels. Keep the tap spacing under ~2.5 screen pixels.
+    const sc = key.shadow.camera;
+    const texel = (sc.right - sc.left) / key.shadow.mapSize.x;
+    const d = camera.position.distanceTo(controls.target);
+    const px = (2 * d * Math.tan((state.fov * D2R) / 2)) / Math.max(1, state.region.h);
+    key.shadow.radius = THREE.MathUtils.clamp((2.5 * px) / Math.max(1e-6, texel), 1, 6);
+  }
   function renderOnce(allowContact = true) {
     updateLamp();
+    if (!state.exact) shadowSoftness();
     if (layoutDirty && allowContact) {
       if (!state.drawing) contact.update(hideForContact());
       else contactStale = true;
@@ -683,7 +740,8 @@ export async function createViewer(opts) {
         const left = bladeUntil - performance.now();
         lines.bladeMat.opacity = 0.7 * (left > 0 ? 1 : Math.max(0, 1 + left / 240));
       } else lines.setBlade(null);
-      lines.setRegulating(regAlpha, cut.value('plan', state.cutS) + 0.002);
+      // on the table, under everything: the lines show outside the model and through its voids only
+      lines.setRegulating(regAlpha, 0.001);
     }
     renderer.render(scene, camera);
     updateLabels();
@@ -694,7 +752,8 @@ export async function createViewer(opts) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const tw = tweens.step(now);
     const ar = autoStep(now, dt);
-    const ctl = state.exact ? false : controls.update(dt);
+    // while a camera tween runs it writes the camera itself; OrbitControls only follows afterwards
+    const ctl = state.exact || tweens.has('camera') ? false : controls.update(dt);
     if (!state.exact) updateNearFar();
     const busy = tw || ar || ctl || pointerDown || userOrbiting || (lines && performance.now() < bladeUntil + 260);
     const t1 = performance.now();
@@ -730,17 +789,19 @@ export async function createViewer(opts) {
     if (state.station && !tweens.has('camera')) {
       const v = stationView(state.station);
       writeView(v);
-      fitD = v.d; controls.minDistance = 0.35 * v.d; controls.maxDistance = 2 * v.d;
+      fitD = v.d; applyLimits();
     } else {
       const v = readView(); writeView({ ...v, region: state.region });
     }
     invalidate();
   }
   new ResizeObserver(() => resize()).observe(stage);
+  // a stage edge tucked under the opaque running head is not visible
+  const headPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head')) || 40;
   new IntersectionObserver((entries) => {
     for (const e of entries) visible = e.isIntersecting;
     if (visible) invalidate();
-  }, { threshold: 0 }).observe(stage);
+  }, { threshold: 0, rootMargin: `-${headPx}px 0px 0px 0px` }).observe(stage);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); else autoStop(true); });
   let contextLost = false;
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; running = false; emit('contextlost'); });
@@ -757,10 +818,11 @@ export async function createViewer(opts) {
   writeView(stationView('overview'));
   state.station = 'overview';
   fitD = camera.position.distanceTo(controls.target);
-  controls.minDistance = 0.35 * fitD; controls.maxDistance = 2 * fitD;
+  applyLimits();
   updateLamp(true);
   const tc = performance.now();
-  if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+  if (renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene, camera);
+  else renderer.compile(scene, camera);
   const compileMs = performance.now() - tc;
 
   function reset({ instant = false } = {}) {
@@ -783,6 +845,7 @@ export async function createViewer(opts) {
     invalidate, setStation, setContext, setRegionFn, setLevels, setCut, setLamp, setDrawing, setGuesses, setRegulating,
     reset, dollyBy, nudge, panBy, markInput, setAutoRotateAllowed, cutWords, ensureLines, resize,
     stationView, readView, goToView: (view, o) => tweenView(view, o),
+    get fitD() { return fitD; },
     get autoRotate() { return { ...auto }; },
     renderNow() { resize(true); renderOnce(); },
     setControlsEnabled(on) { controls.enabled = on; },

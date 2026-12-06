@@ -60,17 +60,29 @@ export function createLines({ bands, elements, regulating, resolution, dpr }) {
     blade.visible = true;
   }
 
-  // ---- regulating lines (plan step only): grid A gray, grid B tan
+  // ---- regulating lines (plan step only): grid A gray, grid B tan, each fading out over its last 8%
   const reg = new THREE.Group(); reg.name = 'regulating';
   const regMats = [];
-  [['a', COLORS.note, 0.55], ['b', COLORS.board, 0.75]].forEach(([k, color, op]) => {
+  const paper = new THREE.Color(COLORS.paper);
+  [['a', COLORS.regA, 0.6, 1], ['b', COLORS.board, 0.9, 1.5]].forEach(([k, hex, op, width]) => {
     const segs = regulating[k];
     if (!segs.length) return;
-    const m = mat({ color, transparent: true, opacity: 0, depthTest: true }, 1);
+    const ink = new THREE.Color(hex);
+    const pos = [], col = [];
+    for (let i = 0; i < segs.length; i += 6) {
+      const a = new THREE.Vector3(segs[i], segs[i + 1], segs[i + 2]), b = new THREE.Vector3(segs[i + 3], segs[i + 4], segs[i + 5]);
+      const p1 = a.clone().lerp(b, 0.08), p2 = a.clone().lerp(b, 0.92);
+      for (const [u, v, cu, cv] of [[a, p1, paper, ink], [p1, p2, ink, ink], [p2, b, ink, paper]]) {
+        pos.push(u.x, u.y, u.z, v.x, v.y, v.z);
+        col.push(cu.r, cu.g, cu.b, cv.r, cv.g, cv.b);
+      }
+    }
+    const m = mat({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0, depthTest: true }, width);
     m.userData.maxOpacity = op;
     regMats.push(m);
-    const l = new LineSegments2(new LineSegmentsGeometry().setPositions(segs), m);
-    l.renderOrder = 31; l.frustumCulled = false;
+    const g = new LineSegmentsGeometry().setPositions(pos); g.setColors(col);
+    const l = new LineSegments2(g, m);
+    l.renderOrder = -1; l.frustumCulled = false;
     reg.add(l);
   });
   reg.visible = false;
