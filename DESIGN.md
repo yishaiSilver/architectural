@@ -1,725 +1,1048 @@
 # DESIGN.md — Board and Card
 
-**Site title:** Board and Card — A Study Model in Four Views
+**Site title:** Board and Card — A study model, rebuilt in three dimensions
 **Running head:** Board and Card
-**`<title>`:** Board and Card — A Study Model in Four Views
-**Meta description:** Four photographs of an architectural study model in tan board and dark card, shown as taken and described only by what can be seen.
+**`<title>`:** Board and Card — A study model, rebuilt in three dimensions
+**Meta description:** An architectural study model in tan board and dark card, rebuilt in three dimensions from four photographs. Turn it, lift its levels apart, cut through it and move the lamp.
 
-This is the authoritative spec. It was synthesised from three competing directions. The winner is **"Monograph in Board and Card"**, with a few grafts from **"N.T.S."** and **"Raking Light"**. Scores are in §14. If anything here conflicts with a proposal, this document wins.
+This is the authoritative spec. It replaces the photo-led "Board and Card" spec in full. **The photographs of the model do not appear anywhere on the site.** They are private reference for the reconstruction only. The current `index.html`, `assets/css/site.css` and `assets/js/site.js` were built to the old spec and are to be rebuilt to this one.
 
-Build target: one static page. Hand-written HTML, CSS and vanilla JS. No framework, no smooth-scroll or animation library, no build step beyond a one-off image-crop script.
+Build target: one static page for GitHub Pages (served from a sub-path). Hand-written HTML, CSS and vanilla ES modules, with an import map and **relative URLs only**. three.js r170 is vendored. No framework, no bundler, no CDN, no animation or smooth-scroll library.
 
 ---
 
 ## 1. Concept
 
-This is a monograph for an object with no known author.
+**The page is the table.** The site shows one object: a 3D reconstruction of a physical study model, standing on the page the way the model stood on its tablecloth, with no base. The canvas is transparent. The page's paper is the ground, and the model casts a real, soft shadow onto it. Through the circle cut in the terrace, and through the open walls, you see the page itself, as the cloth showed through the real model.
 
-The model uses two materials for two jobs:
+The model uses two materials for two jobs, and the reconstruction keeps them exactly:
 
-- **Tan board** stands up as walls. Its cut edges show as a paler line.
+- **Tan board** stands up as walls. Its cut edges show as a paler line, so every wall top, end and opening reveal is drawn in the paler edge colour.
 - **Dark warm-gray card** lies flat as floors.
 
-Two orthogonal systems are turned against each other until they collide. Where they meet, they leave triangular spaces. Parts are held out from one side, and a single circle is cut through a slab.
+The site's own lines follow the same rule: vertical rules are tan, horizontal rules are card.
 
-The site uses the same economy as the model:
+Formally, the model is two orthogonal grids turned against each other until they collide. Where they meet they leave triangular spaces. Parts are held out from one side. There are walls cut with slots and with bands of mullioned openings, a stair, roughly three levels, and a circle cut through a slab. The site does not describe these. It lets you **handle** them:
 
-- The ground is paper, a lightened version of the tablecloth white.
-- Tan is used only for things that stand (vertical rules, wall strokes). Card gray is used only for things that lie flat (horizontal rules, the one floor plate).
-- A second, rotated grid appears only as hairlines. Its angle is **not measured from the model**. It is the diagonal of the photographs' own 3:4 frame: θ = atan(3/4) = 36.87°, a 3-4-5 rotation.
+- **Stations.** Seven named views. Four are set close to where the four photographs were taken from, and two flatten into a plan and an elevation.
+- **Levels apart.** The model lifts apart at its floors.
+- **The cut.** A blade sweeps through as a plan or section cut, and the cut faces show the board's pale core.
+- **The lamp.** One light moves around the object, and its shadows move with it.
+- **Line drawing.** The model turns into a white line axonometric.
 
-The four snapshots are the only primary evidence:
-
-- Plates 1–4 are shown **whole and as taken**.
-- The frontispiece and the details are crops, and every crop is labelled as one.
-- Captions say only what can be seen.
-
-A monograph normally prints its project data: maker, place, date, site, program and scale. This one prints **Unknown** for each. The data sits on a dark card floor plate with a circle cut through it, the way the model's lower terrace is cut.
-
-**One recurring observation holds the site together: you can see the cloth through the model.** It shows through the glazing in Plate 2 and through the circle in Plates 3 and 4. There is no base, so the model stands directly on the cloth. The page plays the same role as the cloth. It is the surface the object is shown on, and at the end it shows through the cut in the last plane.
+Restraint is the method. There is one object, one lamp and one paper. Captions say only what is in the model. Every view says plainly that this is a reconstruction with approximate proportions.
 
 ---
 
 ## 2. What we know (fact sheet for every writer and builder)
 
-**Known (visible):**
+**Known (visible in the photographs):**
 
-- A physical study model with no roof.
-- Tan board walls with visible paler cut edges, and dark warm-gray card floors.
-- At least two orthogonal systems turned against each other, leaving triangular spaces.
-- An upper box held out past the level beneath it, and a lighter, scuffed slab inside the upper box / over a lower level.
-- Punched openings, one following a folded corner. Long glazed walls with thin mullions, and a recessed glazed level with mullions and transoms.
-- An external stair that lands on the table, a sharp triangular wall plane, and a large rectangular room.
-- A dark triangular opening where a floor appears cut away (view-01).
-- A circle cut through the floor of a lower terrace.
-- No base: the model stands directly on a white patterned tablecloth.
-- Four smartphone photographs, 1500×2000. Views 1–3 are from above and view 4 is at eye level. Household furniture and a tissue box are behind the table in view-04, and a wooden tray edge is at the top right of views 2 and 3.
+- A physical study model with no roof and no base. It stands directly on a white patterned tablecloth.
+- Tan board walls with visible paler cut edges. Dark warm-gray card floors. One paler, scuffed board slab (the deck) on top of the bar.
+- Two orthogonal systems turned against each other, leaving triangular residual spaces.
+- An upper box held out past the level beneath it, with only the table under its end. A high horizontal slot, and a lower opening that appears to follow a fold in the wall.
+- A recessed level behind tall openings divided by mullions and a transom. A long wall with a band of mullioned openings.
+- A large rectangular room turned against the bar and held above the table at one corner.
+- A long wall on the turned grid that ends in a sharp point. Two tall wall planes fold away from the end of the bar.
+- A stair of dark card with scored tread lines between tan side walls, with a landing and a small walled triangle beside it.
+- A low terrace with a circle cut through its floor. The cloth shows through it.
+- Roughly three levels.
 
-**Unknown (never invent):** maker, school, studio, client, award, place, site, date, program, scale, dimensions, orientation, the true angle between the grids, and whether any two photographed elements are the same element. Where two views appear to show one element, the copy must hedge.
+**Known about the reconstruction (and only about it):**
 
-**Fact traps found while reviewing the photos:**
+- It was solved from four photographs. Points seen in two or more photographs fixed the camera positions and the main walls. Everything else was placed by eye on the two grids.
+- The second grid is set at **45°** to the first. This is a modelling choice the photographs suggest but cannot fix.
+- Heights are uncertain by roughly ±10%.
+- Each element carries a confidence of `high`, `medium` or `low` (§7.1).
+- Internal units are arbitrary reconstruction units, called **u**. They are not millimetres. Never show them.
 
-- **The circle is not the model's only curve.** View-01 shows an irregular curved edge in a layer of floor card. Never write "the only curve".
-- **The walls do not all stop at one height.** There are multiple levels and a double-height glazed wall. Never write "every wall stops at one height".
-- **Not every window shows cloth.** The glazing in Plate 2 does; the openings in Plate 4 show dark interior. Never write "through every window".
+**Unknown (never invent):** maker, school, studio, client, award, place, site, date, program, real scale, real dimensions, orientation (no compass), sun, time of day, the true angle between the grids, and anything hidden from all four photographs.
+
+**Fact traps:**
+
+- **The circle is not the model's only curve.** One floor card has an irregular curved edge. Never write "the only curve".
+- **The walls do not all stop at one height.** Never write "every wall stops at one height".
+- **No glazing material is visible.** The "glazed" openings are open frames with mullions. Do not write "glass". Write "openings divided by mullions".
+- **Where the stair lands is ambiguous.** Describe it as running "between the table and a landing". Do not say which end is higher.
+- **The level separation is the reconstruction's interpretation.** The datums are a modelling device, so always write "roughly three levels".
 
 ---
 
 ## 3. Design principles
 
-Each principle has a rationale and a rule that can be tested.
+Each principle has a rule and a test.
 
-### 1. The photograph is evidence
-
-**Rationale.** Nothing is known beyond four snapshots, so they are the record, not decoration. Grading or retouching them would be the visual equivalent of inventing an architect.
+### P1. Only the model is shown
 
 **Rule.**
 
-- Plates 1–4 are the full, uncropped 1500×2000 frames.
-- Only the frontispiece and the details are crops. Each crop is a pre-cut file whose caption begins "Frontispiece. Detail, from Plate n." or "Detail, from Plate n."
-- At rest, no photograph has any of these: CSS `filter`, `mix-blend-mode`, opacity < 1, a mask, a gradient, a tint, an overlay, or text on top.
-- Photos never translate, scale, parallax or fade. A one-shot `clip-path` reveal is their only motion.
-- No `<img>` renders wider in CSS px than its source file's pixel width.
-
-**Test.** A script asserts all of the following:
-
-- `getComputedStyle(img).filter === 'none'`, and `opacity === '1'` after reveal.
-- `img.getBoundingClientRect().width <= img.naturalWidth` for every `<img>`.
-- Every `<img>` is inside a `<figure>` that has a `<figcaption>`.
-- The plate files are byte-identical to `assets/img/view-0n.*`.
-
-### 2. Say only what can be seen
-
-**Rationale.** The monograph genre is built on facts we do not have. The voice earns authority by not inventing them, and by describing exactly what the plates show.
-
-**Rule.**
-
-- Copy contains no personal names, place names, institutions, years, dimensions, units, scales or room uses. Typeface names in the colophon are the one exception.
-- Numbers are allowed only for plate and detail numbers, the folio, and "four" photographs (spelled out).
-- Interpretation is always hedged: "reads as", "appears", "suggests".
-- Every descriptive sentence can be ticked against a named plate.
-- The Data block repeats "Unknown" flatly, without apology.
-
-**Test.** Run these over `document.body.innerText`, excluding `#data dl dt` and the colophon typeface line:
-
-- `/\b(1[5-9]\d\d|20\d\d)\b/` (years)
-- `/\d+(\.\d+)?\s?(mm|cm|m|ft|in|°|deg|px)\b/` (measurements)
-- `/\b1\s?:\s?\d+/` (scale ratios)
-- `/\b(house|home|villa|residence|kitchen|bedroom|bathroom|living|dining|office|gallery|museum|client|studio|award|architect|stunning|bold|iconic|masterful|visionary|breathtaking)\b/i` (program and praise words)
-
-All must return 0 matches. A reviewer then ticks every descriptive sentence against a plate.
-
-### 3. Board stands, card lies
-
-**Rationale.** In the model, colour follows posture: every standing plane is tan board and every lying plane is dark card. Making this the site's only colour logic builds the page the way the object is built, instead of just borrowing its colours.
-
-**Rule.**
-
-- **On Paper:** every vertical line (`border-left`/`border-right`, column rules, diagram wall strokes) is `--board`. Every horizontal line (`border-top`/`border-bottom`, link underlines, the running-head rule) is `--card`.
-- **On the one Card ground (`#data`):** every line is `--edge`, because the cut edge catches the light.
-- Filled areas that are not photographs may only be `--paper`, `--cloth` (placeholders, contact sheet, viewer) or `--card` (a floor).
-- Tan tokens (`--board`, `--board-deep`, `--edge`) are **never a fill**.
-- Exemption: true circles (`border-radius: 50%`) and photo-overlay lines (Principle 4).
-
-**Test.** A script walks `document.querySelectorAll('*')` outside `#data`. It asserts:
-
-- Every non-zero `border-left`/`border-right` colour is `rgb(140, 114, 81)`.
-- Every non-zero `border-top`/`border-bottom` colour is `rgb(62, 54, 44)`.
-- Inside `#data`, all non-zero border colours are `rgb(228, 203, 165)`.
-- No `background-color` anywhere equals `--board`, `--board-deep` or `--edge`.
-
-### 4. Edge, not shadow
-
-**Rationale.** The model reads in depth because its cut edges catch the light as a paler line. Nothing on it is blurred, rounded or softened.
-
-**Rule.**
-
-- The stylesheet has no `box-shadow`, `text-shadow`, `filter`, `backdrop-filter`, `drop-shadow` or `blur`.
-- The only gradient is the single `radial-gradient` mask in `#data`.
-- `border-radius` appears only as `50%`, on true circles: the loupe, the Data hole ring, and the diagram's coincidence dots.
-- Every rule and stroke is exactly 1 CSS px, with `vector-effect: non-scaling-stroke` on SVG. Focus outlines (2px, §10) are the only exception.
-- **Photo-overlay lines** (annotation markers, the locator rectangle, the loupe ring) are always a **double hairline**: 1px `--ink` outside and 1px `--edge` inside. This keeps them ≥ 3:1 against any part of any photo, whether tan board, dark card or white cloth.
+- No photograph of the model, and no pixel derived from one, appears on the site. This covers `<img>`, CSS backgrounds, 3D textures, `og:image`, favicon, fallbacks and published repo files.
+- The only raster files are:
+  - `assets/img/render/*`: renders of the 3D model, produced by the site itself (§11);
+  - `assets/img/grain.png`;
+  - `assets/img/render/og.png`.
+- All scene textures are procedural (`DataTexture`) or render targets.
 
 **Test.**
 
-- `grep -E "box-shadow|text-shadow|filter:|backdrop-filter|blur\(" site.css` returns nothing.
-- Every `border-radius` value found is `50%`.
-- `grep -c "gradient(" site.css` returns 1 (plus its `-webkit-` duplicate).
+1. `git ls-files | grep -iE '\.(jpe?g|heic)$'` returns nothing.
+2. A Playwright full-scroll run logs every image request. Each one matches `assets/img/(render/|grain\.png)`.
+3. `grep -rE "view-0[1-4]" index.html assets/` returns nothing.
+4. In `?debug=1`, `__viewer.textures()` lists only `DataTexture` and render-target textures.
 
-### 5. Two grids, one honest angle
-
-**Rationale.** The model is organised by orthogonal systems turned against each other, and their collision produces its triangular leftover spaces. The site needs a second grid as well, but an honest one. Perspective photos cannot measure the model's angle, so θ comes from the 3:4 plate's own diagonal.
+### P2. Say what is there; say what is estimated
 
 **Rule.**
 
-- All text and images sit on the orthogonal 12-column grid (grid A).
-- The second grid (grid B) exists **only** as 1px SVG hairlines, rotated by `--theta: 36.87deg` (atan 3/4).
-- Grid B appears in exactly two places:
-  - the collision diagram (§9.2);
-  - the knife-cut line, whose edge runs parallel to each plate's diagonal (§9.1).
-- No element that contains text is rotated, and no text sits on grid B.
-- Every rotation in CSS, SVG or JS is one of 0, ±36.87, ±53.13 degrees.
-- Visible copy never states an angle for the model. The colophon explains where θ comes from, without a number.
+- Visible copy contains no years, units, scale ratios, room uses, compass words, sun or time words, or praise words.
+- Interpretation is hedged ("appears", "reads as", "roughly").
+- Elements with `confidence: "low"` are never described without a hedge.
+- The stage caption **"Reconstruction · proportions approximate"** is visible whenever ≥ 50% of the stage is in the viewport.
+- The Method section (§12, 04) states the source and the uncertainty.
+
+**Test.** Run these over `document.body.innerText`, excluding the colophon typeface line. Each must return 0 matches.
+
+- `/\b(1[5-9]\d\d|20\d\d)\b/`
+- `/\d+(\.\d+)?\s?(mm|cm|m|ft|in|u|deg|px)\b|\d+\s?°/`
+- `/\b1\s?:\s?\d+/`
+- `/\b(north|south|east|west|northern|southern|eastern|western|sun|sunlight|morning|noon|afternoon|evening|glass)\b/i`
+- `/\b(house|home|villa|residence|kitchen|bedroom|bathroom|living|dining|office|gallery|museum|client|studio|award|architect|stunning|bold|iconic|masterful|visionary|breathtaking)\b/i`
+
+Then:
+
+- Playwright asserts the caption's rect is inside the viewport at every story step and in the instrument section.
+- A reviewer ticks every descriptive sentence against an element id in `model.json`.
+
+### P3. Board stands, card lies
+
+**Rule.**
+
+- **In 3D:**
+  - Walls and mullions use `board.face`, with `board.edge` on every cut side.
+  - Floors and the stair flight use `card.face` / `card.edge`.
+  - The deck uses `board.pale` (it is board laid flat, as seen).
+  - No other model materials exist.
+- **On the page:**
+  - Every vertical line (border-left/right, column rules, slider tick marks, segmented-control dividers) is `--board`.
+  - Every horizontal line (border-top/bottom, link underlines, slider tracks, the running-head rule, level-label leaders) is `--card`.
+  - On the card ground (`#data`), lines are `--edge`.
+  - Tan tokens are never a fill.
+  - Pressed controls fill with `--card`: they lie flat.
 
 **Test.**
 
-- `grep -oE "rotate\([^)]*\)"` across CSS, JS and SVG returns only values in that set or `var(--theta)` / `var(--theta-c)`.
-- A script asserts that no element whose computed `transform` is not `none` contains a non-empty text node.
+- `__viewer.meshes()` returns `{kind, materialNames}`. Assert: walls/mullions ⊂ {`board.face`, `board.edge`}, slabs and stair ⊂ {`card.face`, `card.edge`}, deck ⊂ {`board.pale`, `board.edge`}.
+- A CSS walker asserts every non-zero left/right border is `rgb(140, 114, 81)` and every top/bottom border is `rgb(62, 54, 44)` (outside `#data`).
+- No `background-color` equals a tan token.
 
-### 6. Held from one side
-
-**Rationale.** The upper box in Plate 4 and the lighter slab in Plate 1 project past the floors beneath them, held from one side. Plates behave the same way on the page: fixed to one viewport edge, free at the other, with the caption hanging off the free side.
-
-**Rule.**
-
-- At viewport widths of 900px and up, every full plate (`.plate`) and the frontispiece touch exactly one viewport edge: `(rect.left === 0) XOR (Math.round(rect.right) === innerWidth)`.
-- Anchoring alternates: Frontispiece left, Plate 1 right, Plate 2 left, Plate 3 right, Plate 4 left.
-- The caption block sits one gutter clear of the free edge, bottom-aligned with the plate.
-- Below 900px, plates are full-bleed and captions follow beneath. This is the one documented exception.
-
-**Test.** A Playwright run at 1440×900 and at 1024×768 checks the XOR rule for every `.plate` and for `.frontispiece img`.
-
-### 7. Half the page is tablecloth
-
-**Rationale.** In every photograph the model fills well under half the frame, and the rest is cloth. The page keeps the same share of empty surface. Whitespace here is the surface the object is shown on, not padding.
+### P4. The page is the table
 
 **Rule.**
 
-- At 1440×900, when scrolled to each section id (and each `#plate-n`), the combined clipped bounding-box area of `img, p, h1, h2, h3, figcaption, dl, ol, svg` is ≤ 60% of the viewport.
-- Running text never spans more than 5 of 12 columns or 62ch.
-- Vertical space between sections and between plates is ≥ `max(24svh, 160px)`.
-- No viewport-tall block holds more than one full plate.
+- The renderer clears to alpha 0. The stage has no background, border, frame, vignette or gradient.
+- Below the model there is only:
+  - a `ShadowMaterial` ground (it receives shadows and is otherwise invisible);
+  - the contact-shadow plane.
+- The lowest geometry sits on `y = 0`.
+- The camera never goes below the table.
+- The object needs room: at every station except the circle close-up, non-paper pixels fill ≤ 50% of the free region (§6.3).
 
-**Test.** A Playwright script scrolls to each id, sums the rects clipped to the viewport, and asserts the total is ≤ 0.6 × 1440 × 900.
+**Test.**
+
+- `renderer.getClearAlpha() === 0` and `controls.maxPolarAngle <= 89.5°`.
+- A screenshot's pixels at the four stage corners match a paper pixel outside the stage (ΔE2000 < 1).
+- At each station, pixels with ΔE2000 > 3 from `--paper` are ≤ 50% of the free-region area.
+
+### P5. One lamp, real shadow, no effects
+
+**Rule.**
+
+- Light is a procedural studio environment (`RoomEnvironment`) plus one shadow-casting key ("the lamp") plus one shadowless rim.
+- Tone mapping is `NeutralToneMapping`.
+- No post-processing: no `EffectComposer`, no bloom, DOF, SSAO, SSR, vignette, fog, lens flare, outline glow, emissive, or film grain on the render.
+- CSS has no `box-shadow`, `text-shadow`, `filter` or `backdrop-filter`.
+
+**Test.**
+
+- `grep -r "postprocessing/" assets/js` returns nothing.
+- `scene.fog === null`, exactly two `DirectionalLight`s and no other lights, and `renderer.toneMapping === THREE.NeutralToneMapping`.
+- `grep -E "box-shadow|text-shadow|filter:|backdrop-filter" site.css` returns nothing.
+
+### P6. Two grids, one angle — from the data
+
+**Rule.**
+
+- θ (grid B) is read from `model.json → meta.gridB.angleDeg` (45). It is never hard-coded in CSS.
+- Grid B appears only as **regulating lines** in the plan step (§9.6, step 5).
+- Nothing on the page is rotated: no rotated text, UI or decoration.
+- The angle is named once in visible copy, in words and hedged, in story step 5.
+
+**Test.**
+
+- `grep -E "rotate" assets/css/site.css index.html` returns nothing.
+- `innerText.match(/forty-five/g).length === 1`, and that match is inside `[data-step="plan"]`.
+
+### P7. Everything settles
+
+**Rule.**
+
+- Only these things move: the camera, the level offsets, the cut plane, the lamp, and UI hairlines.
+- Every motion eases to rest.
+- Idle auto-rotate makes at most one revolution per visit.
+- The render loop stops ≤ 300 ms after the last change.
+- Nothing renders while the stage is off-screen or the tab is hidden.
+
+**Test.** With `?debug=1`:
+
+- After settling, `__viewer.frames` is unchanged for 3 s.
+- After scrolling to `#method`, firing `resize` does not increase `frames`.
+- With `document.hidden`, `frames` does not increase.
+
+### P8. Every gesture has a control
+
+**Rule.**
+
+- Every pointer or touch action has a real `<button>` or `<input type="range">` equivalent and a keyboard path.
+- All state (station, levels, cut, lamp, drawing) is reflected in `aria-pressed` / `aria-valuetext` and announced in the live region.
+- There are no global single-key shortcuts. Keys act only while the viewer has focus.
+
+**Test.**
+
+- axe-core reports 0 violations.
+- A keyboard-only Playwright script reaches every control, changes every state, and checks each live-region announcement.
 
 ---
 
-## 4. Colour tokens
+## 4. Colour and material
 
-Sampled from the photos (median values; see §14 notes), then tuned for contrast.
+### 4.1 Page tokens (CSS custom properties)
 
-| Token | Hex | Role | Sampled from |
-|---|---|---|---|
-| `--paper` | `#F1F1EE` | Page ground. The cool white of the cloth, lifted two steps, so each photo reads as a slightly grayer plate on a page. | Cloth medians `#CCCFCF`–`#D5D4D0` |
-| `--cloth` | `#DAD9D5` | Image placeholders while loading. Background of the contact sheet and the loupe viewer. | Cloth, views 2–4 |
-| `--ink` | `#1C1610` | All display and body text. The outer ring of photo-overlay lines. Focus outline on Paper and Cloth. | Deepest shadow under the cantilever, view-04 |
-| `--note` | `#655C52` | Captions, labels, running head, secondary text. Grid hairlines at `stroke-opacity: .35`. | Warm gray between card and board |
-| `--board` | `#8C7251` | Vertical rules and borders, diagram wall strokes. Text only at ≥ 24px. | Lit face of the upper box, view-04 (`#8C7254`) |
-| `--board-deep` | `#6E5638` | Tan text below 24px: plate numerals in lists, annotation letters, link hover. | Board in shade, views 2–3 |
-| `--edge` | `#E4CBA5` | The cut-edge line: knife-cut line, inner ring of photo-overlay lines, all lines and labels on Card. | Brightest cut edges and lighter slab (`#D1B898`–`#ECD3AB`) |
-| `--card` | `#3E362C` | Horizontal rules and borders, the `#data` floor-plate ground, the diagram's floor fill. | Floor card between shade `#362B1E` and lit `#544C40` |
+| Token | Hex | Role |
+|---|---|---|
+| `--paper` | `#F1F1EE` | Page ground, which is also the 3D ground (the canvas is transparent over it). The cloth's cool white, lifted. |
+| `--paper-deep` | `#E3E2DC` | Slider-thumb hover well, `<summary>` hover, the "handling" outline fill. Never a large area. |
+| `--ink` | `#1C1610` | All display and body text. Focus rings. Line-drawing edges and section poché. |
+| `--note` | `#655C52` | Captions, labels, readouts, running head. Grid-A regulating lines in 3D. |
+| `--board` | `#8C7251` | Vertical rules, slider ticks, segment dividers. Grid-B regulating lines in 3D. Text only at ≥ 24px. |
+| `--board-deep` | `#6E5638` | Tan text below 24px (step numerals in lists, key hints, link hover). The cut-plane outline in 3D. |
+| `--edge` | `#E4CBA5` | All lines and labels on Card (`#data`). Never text on Paper. |
+| `--card` | `#3E362C` | Horizontal rules, slider tracks, pressed-control fill, level-label leaders, the `#data` floor plate. |
 
-`--note` is darkened from the proposal's `#6A6157` so that captions also pass AA on Cloth.
+**Paper grain:**
+
+- `assets/img/grain.png` is a 128×128 tile with luminance and alpha only, ≤ 8 KB, generated once by `tools/grain.py` (seed 7).
+- It holds dark and light specks at low alpha. Over `--paper` it gives σ ≈ 1.5–2.5 levels (8-bit) with mean = `--paper` ± 1.
+- `html { background: var(--paper) url(../img/grain.png) repeat fixed; }`. It is fixed, so the model and its shadow sit on paper that does not slide while the stage is pinned.
+- The same tile is used on `#data`.
 
 **Text contrast (WCAG 2.2, computed):**
 
 | Foreground on background | Ratio | Allowed use |
 |---|---|---|
 | `--ink` on `--paper` | 15.84:1 | All text |
-| `--ink` on `--cloth` | 12.69:1 | All text |
-| `--note` on `--paper` | 5.79:1 | AA text at any size (captions 12px+) |
-| `--note` on `--cloth` | 4.64:1 | AA text at any size |
-| `--board-deep` on `--paper` | 6.08:1 | AA text at any size |
-| `--board-deep` on `--cloth` | 4.87:1 | AA text at any size |
-| `--board` on `--paper` | 4.00:1 | **Large text only** (≥ 24px). Never body or captions. |
-| `--paper` on `--card` | 10.49:1 | Data values, all text |
-| `--edge` on `--card` | 7.57:1 | Data labels, colophon, all text |
-| `--edge` on `--paper` | 1.39:1 | **Never text.** Decorative line only. |
+| `--ink` on `--paper-deep` | 13.81:1 | All text |
+| `--note` on `--paper` | 5.79:1 | Any size (captions ≥ 12px) |
+| `--note` on `--paper-deep` | 5.05:1 | Any size |
+| `--board-deep` on `--paper` | 6.08:1 | Any size |
+| `--board-deep` on `--paper-deep` | 5.30:1 | Any size |
+| `--board` on `--paper` | 4.00:1 | **≥ 24px only** |
+| `--paper` on `--card` | 10.49:1 | Pressed-button labels, Data values |
+| `--edge` on `--card` | 7.57:1 | Data labels, colophon |
+| `--edge` on `--paper` | 1.39:1 | **Never text**, decorative only |
 
 **Non-text contrast (1.4.11):**
 
-- `--card` rules on Paper: 10.5:1.
-- `--board` rules on Paper: 4.0:1.
-- Photo-overlay double hairline: ≥ 3:1 on every photo region, because `--ink` covers light regions and `--edge` covers dark ones.
-- Grid hairlines at .35 opacity are decorative and exempt.
+- `--card` track or rule on Paper: 10.49:1.
+- `--ink` thumb ring on Paper: 15.84:1.
+- `--board` ticks on Paper: 4.0:1.
+- Focus ring `--ink` 2px: 15.84:1.
+- Rendered model against paper: lit board ≈ 3.3:1, card ≈ 7:1.
 
 **Lint:**
 
-- Fail the build on any `--board` text under 24px.
+- Fail on any `--board` text under 24px.
 - Fail on any `--edge` text outside `#data`.
-- Fail on any text on `--cloth` that is not `--ink` or `--note`.
+
+### 4.2 3D materials (`assets/js/viewer/materials.js`)
+
+Hex values are sRGB (three.js `ColorManagement` converts them to linear). All are `MeshStandardMaterial` with `metalness: 0`, `clipShadows: true`, and `clippingPlanes: [cutPlane]` (§9.3) unless stated otherwise.
+
+| Name | Base colour | Roughness | Grain (`bumpMap`) | Used for |
+|---|---|---|---|---|
+| `board.face` | `#B59873` | 0.84 | bumpScale 0.5 | Faces of walls and mullions (the extrude caps) |
+| `board.edge` | `#E7D3B1` | 0.90 | bumpScale 0.3 | Every cut side: wall tops, ends and opening reveals (the extrude sides). This is the "paler cut edge". |
+| `board.pale` | `#DCC6A4` | 0.88 | bumpScale 0.4, plus a scuff `map` (luminance 0.93–1.0, low frequency) | Deck top and bottom |
+| `card.face` | `#5B5348` | 0.93 | bumpScale 0.25 | Floor slab faces, stair flight |
+| `card.edge` | `#6E655A` | 0.95 | none | Slab sides, the circle's cut edge |
+| `card.score` | `#3A332B` | — | — | `LineBasicMaterial`, opacity 0.55: the stair's scored tread lines |
+| `cap.board` / `cap.card` | `#E7D3B1` / `#6E655A` | 0.90 | — | Section caps (§9.3). Not clipped. |
+| `ground` | `#2B231A` | — | — | `ShadowMaterial`, opacity 0.30, `depthWrite: false` |
+| `draw.face` | `#FFFFFF` | — | — | `MeshBasicMaterial`, `toneMapped: false`, `polygonOffset` (1, 1): line-drawing faces |
+| `draw.line` | `#1C1610` | — | — | `LineMaterial`, linewidth 1.25 CSS px × pixel ratio: line-drawing edges |
+| `draw.poche` | `#1C1610` | — | — | `MeshBasicMaterial`: section caps in line drawing |
+| `reg.a` / `reg.b` | `#655C52` / `#8C7251` | — | — | `LineMaterial`, 1 CSS px, opacity .55 / .75: regulating lines |
+
+**Grain texture:**
+
+- One procedural `DataTexture`, 256×256, `RedFormat`, `RepeatWrapping`, `NoColorSpace`, anisotropy 4.
+- Values are 2-octave value noise (periods 64 and 16 px) plus 30% white noise.
+- UVs come from the extrude generator in u, so `texture.repeat.set(1/32, 1/32)`.
+- No other textures exist (P1).
+
+**Acceptance swatches.** Sample sRGB medians from a 1440×900 screenshot at the Overview station with the default lamp. These come from the photographs' measured values, lifted slightly for studio light. Tune base colours and intensities until all of these pass:
+
+| Region | Target | Tolerance |
+|---|---|---|
+| Board face turned to the lamp | `#A08665` | ±10 per channel |
+| Board face in shade | `#6F5A42` | ±12 |
+| Wall tops (`board.edge`, facing up) | L* ≥ 78 (≈ `#D9C4A0` or lighter) | — |
+| Card floor, lit | `#5E564A` | ±10 |
+| Deck top | `#CDB592` | ±10 |
+| Cast shadow core on paper | `#BDB7AE` | ±10 |
+| Paper outside any shadow | `--paper` | ±2 (it is the page) |
+
+Grain must be visible only under grazing light. On a lit board face, grain σ is 0.8–2.0 levels.
 
 ---
 
 ## 5. Type system
 
-Two families. One weight of the display face, standing in for two materials.
+Two self-hosted families, already in `assets/fonts/`, are kept:
 
-| Role | Family (Fontsource) | Settings |
+- **Bodoni Moda** (`bodoni-moda-latin-opsz-normal.woff2`, 46 KB).
+- **Inter** (`inter-latin-opsz-normal.woff2`, 73 KB).
+
+**Why keep them.** Bodoni's thick stem beside its hairline is the board face beside its cut edge. Inter's tabular figures keep key hints and readouts steady, and it is plain enough to sit beside a 3D object without competing.
+
+| Role | Family | Settings |
 |---|---|---|
-| Display | **Bodoni Moda** — `@fontsource-variable/bodoni-moda` (opsz 6–96, wght 400–900) | wght **400 only**, `font-optical-sizing: auto`, sentence case, never all caps, never italic, never bold, never below 38px |
-| Text | **Inter** — `@fontsource-variable/inter` (wght 100–900; opsz 14–32 where the package ships the opsz file) | 400 body/caption, 500 labels and h3, `font-optical-sizing: auto`, `font-variant-numeric: tabular-nums lining-nums` on all numbers |
-| Mono | None, on purpose | Folios, indices and numerals use Inter tabular figures. A third family would be ornament. |
+| Display | Bodoni Moda | wght **400 only**, `font-optical-sizing: auto`, sentence case. Never caps, italic or bold, never below 38px. |
+| Text and UI | Inter | 400 for body and captions, 500 for labels, h3, buttons and legends. `font-optical-sizing: auto`. `font-variant-numeric: tabular-nums lining-nums` on all numerals. |
+| Mono | None, on purpose | |
 
-**Font files and loading:**
+**Loading:**
 
-- Self-host the Latin-subset variable `woff2` from each package in `assets/fonts/`. Use the full-axes (`opsz`) file if present; otherwise the `wght` file.
-- Use `font-display: swap`.
-- Preload Bodoni Moda only, because the title is the first text seen.
-- Define metric-matched fallbacks to stop layout shift. Compute `size-adjust`, `ascent-override` and `descent-override` with a fallback-metrics tool:
-  - `"Inter Fallback"` uses `local("Arial")`; expect `size-adjust` ≈ 107%.
-  - `"Bodoni Fallback"` uses `local("Didot"), local("Bodoni 72"), local("Times New Roman")`.
+- `@font-face` uses `font-display: swap`.
+- Preload Bodoni only.
+- Metric-matched fallbacks: `"Inter Fallback"` uses `local("Arial")` with `size-adjust` ≈ 107%. `"Bodoni Fallback"` uses `local("Didot"), local("Bodoni 72"), local("Times New Roman")`.
 
-**Why these two:** Bodoni's contrast between hairline and stem mirrors the model: a thick board face beside a hairline cut edge. At high optical sizes the hairlines are as thin as the cut lines in the photos. Inter's tabular figures keep plate lists and folios aligned to the column.
+**Scale.** Perfect fourth on a 16px root, fluid from 360px to 1600px. Line-heights snap to a 4px baseline.
 
-**Scale.** Perfect fourth (×1.333) on a 16px root, interpolated linearly from 360px to 1600px viewports. Line-heights snap to a 4px baseline with `line-height: round(nearest, <factor>em, 4px)`, falling back to the unitless factor.
-
-| Token | Size `clamp()` | px @360 → @1600 | Line-height factor | Tracking | Family / weight | Used for |
+| Token | Size `clamp()` | px @360 → @1600 | LH | Tracking | Family / weight | Used for |
 |---|---|---|---|---|---|---|
-| `--fs-display` | `clamp(3.5rem, 2.3387rem + 5.1613vw, 7.5rem)` | 56 → 120 | 0.92 | −0.015em | Bodoni 400 | Site title (h1) only |
-| `--fs-numeral` | `clamp(3.125rem, 2.3992rem + 3.2258vw, 5.625rem)` | 50 → 90 | 1.0 | −0.015em | Bodoni 400 | Large plate numerals beside each plate |
-| `--fs-h2` | `clamp(2.375rem, 1.8488rem + 2.3387vw, 4.1875rem)` | 38 → 67 | 1.04 | −0.015em | Bodoni 400 | The section titles |
-| `--fs-data` | `2.375rem` (fixed) | 38 | 1.05 | −0.01em | Bodoni 400 | Data values ("Unknown") |
-| `--fs-h3` | `clamp(1.375rem, 1.2661rem + 0.4839vw, 1.75rem)` | 22 → 28 | 1.15 | −0.01em | Inter 500 | Detail titles, "Plate" titles in contents |
+| `--fs-display` | `clamp(3.5rem, 2.3387rem + 5.1613vw, 7.5rem)` | 56 → 120 | 0.92 | −0.015em | Bodoni 400 | h1 only |
+| `--fs-numeral` | `clamp(3.125rem, 2.3992rem + 3.2258vw, 5.625rem)` | 50 → 90 | 1.0 | −0.015em | Bodoni 400 | Story step numerals 1–7 |
+| `--fs-h2` | `clamp(2.375rem, 1.8488rem + 2.3387vw, 4.1875rem)` | 38 → 67 | 1.04 | −0.015em | Bodoni 400 | Section titles |
+| `--fs-data` | `2.375rem` | 38 | 1.05 | −0.01em | Bodoni 400 | Data values ("Unknown") |
+| `--fs-h3` | `clamp(1.375rem, 1.2661rem + 0.4839vw, 1.75rem)` | 22 → 28 | 1.15 | −0.01em | Inter 500 | Step titles (station names) |
 | `--fs-lead` | `clamp(1.125rem, 1.0706rem + 0.2419vw, 1.3125rem)` | 18 → 21 | 1.35 | 0 | Inter 400 | Subtitle, section leads |
-| `--fs-body` | `clamp(1rem, 0.9637rem + 0.1613vw, 1.125rem)` | 16 → 18 | 1.55 | 0 | Inter 400 | Essay, list descriptions |
-| `--fs-small` | `clamp(0.875rem, 0.8387rem + 0.1613vw, 1rem)` | 14 → 16 | 1.5 | 0 | Inter 400 | Annotation key text, viewer controls |
-| `--fs-caption` | `clamp(0.75rem, 0.7319rem + 0.0806vw, 0.8125rem)` | 12 → 13 | 1.4 | 0 | Inter 400, `--note` | Figcaptions, colophon |
-| `--fs-label` | `0.6875rem` (fixed) | 11 | 16px | +0.08em, uppercase | Inter 500, `--note` | Running head, section labels, viewpoint labels, Data `dt` |
+| `--fs-body` | `clamp(1rem, 0.9637rem + 0.1613vw, 1.125rem)` | 16 → 18 | 1.55 | 0 | Inter 400 | Step text, method |
+| `--fs-ui` | `0.875rem` | 14 | 20px | 0 | Inter 500 | Buttons, slider labels |
+| `--fs-caption` | `clamp(0.75rem, 0.7319rem + 0.0806vw, 0.8125rem)` | 12 → 13 | 1.4 | 0 | Inter 400, `--note` | Stage caption, readouts, colophon |
+| `--fs-label` | `0.6875rem` | 11 | 16px | +0.08em, uppercase | Inter 500, `--note` | Running head, group legends, station label, level labels, Data `dt` |
 
-Bodoni is limited to the h1, the section titles, plate numerals and Data values, and is never smaller than 38px. Use `text-wrap: balance` on all headings. Use `hanging-punctuation: first` where supported.
+- Bodoni is used only for the h1, h2s, step numerals and Data values.
+- Headings use `text-wrap: balance`.
+- Running text is at most 62ch.
 
 ---
 
-## 6. Grid, spacing and the rotated angle
+## 6. Layout and grid
 
-**Grid A (orthogonal, 12 columns, ≥ 900px):**
+### 6.1 Grid A (orthogonal, 12 columns)
 
 ```css
 :root {
   --head: 40px;
   --margin: clamp(20px, 5.5vw, 112px);
   --gutter: clamp(16px, 1.75vw, 32px);
-  --content: min(1600px, 100% - 2 * var(--margin));   /* resolved on the grid container */
-  --col: calc((var(--content) - 11 * var(--gutter)) / 12);
-  --pitch: calc(var(--col) + var(--gutter));
-  --theta: 36.87deg;     /* atan(3/4): the diagonal of the photographs' 3:4 frame. NOT measured from the model. */
-  --theta-c: 53.13deg;   /* 90deg - theta: angle of the plate diagonal to the horizontal */
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px; --sp-5: 48px; --sp-6: 64px; --sp-7: 96px; --sp-8: 128px;
+  --gap-section: max(24svh, 160px);
+  --ease-camera: cubic-bezier(0.65, 0, 0.35, 1);  /* = easeInOutCubic in JS */
+  --ease-blade:  cubic-bezier(0.2, 0, 0, 1);      /* UI, cut-plane descent */
+  --dur-ui: 160ms;
 }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
         width: min(1600px, 100% - 2 * var(--margin)); margin-inline: auto; }
 ```
 
-At 1440×900 this gives: margin ≈ 79px, gutter ≈ 25px, column ≈ 84px, pitch ≈ 109px.
+At 1440×900 this gives a margin of ≈ 79px, a gutter of ≈ 25px and a column of ≈ 84px.
 
-**Column roles:**
+**Held from one side.** Text is always held from the left edge of the grid. The model takes the rest. Nothing is centred except the stage caption's own text.
 
-- **Essay text:** cols 8–12, max 62ch.
-- **Section titles (h2):** start at col 1 or col 7, never span more than 6 columns.
-- **Captions and annotation keys:** a block `calc(3 * var(--pitch) - var(--gutter))` wide (min 200px), one gutter clear of the plate's free edge, bottom-aligned with the plate. Build it with a figure-level grid, mirrored for right-anchored plates: `grid-template-columns: var(--plate-w) var(--gutter) <caption-w> 1fr`.
-- **Details:** each crop spans 5–6 columns at most and renders at ≤ its native pixel width.
+### 6.2 The stage
 
-**Plate geometry:**
+- A single `<canvas>` lives in `.stage`, which is `position: sticky; top: 0` inside `#run`.
+- `#run` wraps the hero, the story and the instrument section.
+- One renderer serves the whole page.
 
-- `--plate-h: calc(100svh - var(--head))` from 1200px up, and `calc(88svh - var(--head))` from 900–1199px.
-- `.plate img { width: min(calc(var(--plate-h) * 0.75), 62vw, 1500px); aspect-ratio: 3 / 4; height: auto; }`
-- The plate is flush to one viewport edge. Leaving the margin on that side is the cantilever.
+| Viewport | Stage | Text |
+|---|---|---|
+| ≥ 900px | `height: 100svh; width: 100%`. The flow content (`.run__flow`) overlays it with `margin-top: -100svh`. | Text panels sit in the left columns of each step block. Step wrappers have `pointer-events: none`; text panels and controls have `pointer-events: auto`. |
+| < 900px | `top: var(--head); height: 56svh`. Not overlaid. | Content scrolls in normal flow beneath the stage, in the remaining 44svh. Each step's text is ≤ 40svh tall. |
 
-**Frontispiece geometry:**
+### 6.3 The free region
 
-- The 4:3 landscape crop is `width: min(56vw, 1500px)`, flush left, vertically centred in `100svh` below the head.
-- The title block starts one gutter right of the photo, spans ≤ 5 columns, and is bottom-aligned with the photo's lower edge.
+The free region is the part of the stage the model is framed into. The camera keeps the model centred in it using `camera.setViewOffset(W, H, -dx, -dy, W, H)`, where (dx, dy) = free-region centre − canvas centre. Fits (§7.4) use the free region's size.
 
-**Breakpoints:**
+| Context | ≥ 1200px | 900–1199px | < 900px |
+|---|---|---|---|
+| Hero | cols 6–12 to the right viewport edge, head to bottom | cols 7–12 | whole stage |
+| Story steps | cols 5–12 to the right edge | cols 6–12 | whole stage |
+| Instrument | cols 4–12 to the right edge | cols 5–12 | whole stage |
+
+When the context changes, (dx, dy) tweens with the camera (same duration and easing).
+
+**Stage chrome** (inside `.stage`, positioned in the free region):
+
+- **Bottom right, 24px inset:** the caption "Reconstruction · proportions approximate" (`--fs-caption`, `--note`). It is always present (P2).
+- **Top left of the free region, 24px inset:** the station label, e.g. "View · Over the deck", or "View · Free" after the user orbits (`--fs-label`). It is shown in the instrument section only and is `aria-hidden` (the live region carries it).
+- **Bottom right, above the caption:** the tools row, instrument section only: "Zoom out", "Zoom in", and "Turn the model" (coarse pointers only).
+
+### 6.4 Breakpoints
 
 - **≥ 1200px:** the full system.
-- **900–1199px:** plates are `88svh` tall and captions move beneath the plate's free side.
+- **900–1199px:** text panels widen by one column (free regions as in the table above).
 - **< 900px:**
   - 4-column grid with 20px margins and 16px gutters.
-  - Plates and the frontispiece are full-bleed (`width: 100%`), with captions beneath.
-  - The diagram shows its final state, not sticky.
-  - The contact sheet becomes 2×2.
+  - Stage 56svh.
+  - Story steps have `min-height: 80svh`.
+  - The instrument panel follows the stage in flow.
+  - Hero text comes *after* the stage, like a book plate under its image.
 
-**Spacing.** Baseline is 4px. All vertical spacing is a multiple of 8px:
+### 6.5 Running head
 
-- `--sp-1` 8 · `--sp-2` 16 · `--sp-3` 24 · `--sp-4` 32 · `--sp-5` 48 · `--sp-6` 64 · `--sp-7` 96 · `--sp-8` 128
-- `--gap-section: max(24svh, 160px)` between sections and between plates.
-
-**Running head:**
-
-- Fixed, 40px tall, on `--paper`, with a 1px `--card` bottom rule.
-- Left: "Board and Card" in `--fs-label`. Right: the current section label and folio, e.g. "Plate 2 · 04 / 07", in Inter 11px tabular.
-- A 1px `--board` vertical rule divides the two halves at the start of col 7.
-- It is hidden while the frontispiece is ≥ 50% in view, by a class toggle with no animation. It is always shown when JS is absent.
+- Fixed, 40px, on `--paper` with grain, with a 1px `--card` bottom rule.
+- **Left:** "Board and Card" in `--fs-label`.
+- **Right:** the section label and folio, e.g. "Around the model · 02 / 05". In the story it adds the step name: "Around the model · Over the stair · 02 / 05".
+- A 1px `--board` vertical rule sits at the start of col 7.
+- Becomes static when the viewport height is < 500px.
 - Anchors get `scroll-margin-top: var(--head)`.
 
-**How the model's rotated grids are expressed:**
+---
 
-- The model's angle is **never measured or quoted**. Its angle is in fact unknowable from perspective photos.
-- The site uses one design constant: `--theta` = atan(3/4) = 36.87°, plus its complement `--theta-c` = 53.13°. JS uses `const THETA = Math.atan2(3, 4)`.
-- Rotating a square lattice by a 3-4-5 angle makes **one lattice point in five** coincide with the original grid (a Σ5 coincidence lattice). The diagram draws those shared points.
-- The leftover spaces of that rotation are 3-4-5 right triangles, the same proportion as the photo frame.
-- The knife-cut line runs parallel to each 3:4 plate's diagonal. That puts it at `--theta-c` to the horizontal, so every reveal enacts the second grid without a single `rotate()`.
+## 7. The 3D scene
+
+### 7.1 Data contract — `assets/model/model.json`
+
+The reconstruction is delivered as data. The schema follows the reconstruction's working file, with the changes below.
+
+```jsonc
+{
+  "meta": {
+    "units": "u",                               // arbitrary; never shown; never "mm"
+    "up": "z", "plan": "x along the bar's long face, y away from it",
+    "gridA": { "angleDeg": 0 },
+    "gridB": { "angleDeg": 45, "origin": [-2, 66] },
+    "datums": [90, 186],                        // level boundaries in u (§9.2)
+    "source": "Reconstruction from four photographs. Proportions approximate."
+  },
+  "walls":  [{ "id": "W-spine", "name": "Long wall on the turned grid", "from": [x,y], "to": [x,y],
+               "z0": 0, "thickness": 2, "height": 171 | "profile": [[s,z],...],
+               "openings": [{ "offset": s, "width": w, "sill": z, "height": h, "kind": "void"|"mullioned",
+                              "mullionsV": n, "mullionsH": n }],
+               "material": "board", "confidence": "high"|"medium"|"low", "seen": 3 }],
+  "slabs":  [{ "id", "name", "outline": [[x,y],...], "z": top, "thickness": 2|3,
+               "material": "card"|"boardPale", "holes": [{ "type": "circle", "center": [x,y], "r": 21 }],
+               "confidence", "seen" }],
+  "stairs": [{ "id", "name", "start": [x,y], "angleDeg": -45, "width": 36, "count": 13,
+               "zTop": 95, "run": 88, "confidence", "seen" }]
+}
+```
+
+- `name` is plain language with no uses and no compass words. It feeds the Method section's certainty lists and the debug tools.
+- Descriptions and notes from the working file must not travel into `model.json` if they mention millimetres.
+- `"kind": "glazed"` is renamed `"mullioned"`.
+- The file is ≤ 25 KB raw. Fetch it as `new URL('../../model/model.json', import.meta.url)` and preload it with `<link rel="preload" as="fetch" crossorigin href="assets/model/model.json">`.
+
+### 7.2 Coordinates and scale
+
+- One scene unit = 100 u.
+- A data point (x, y, z) in u maps to three.js as ((x − cx)·0.01, z·0.01, −(y − cy)·0.01). (cx, cy) is the centre of the plan bounding box, computed at load (≈ (136, 185)).
+- The bar's long face therefore faces +z, toward the default camera. The table is `y = 0`.
+- Assembled bounding box ≈ 5.14 × 2.02 × 3.69 (x × y × z), bounding radius R ≈ 3.32.
+- All station and fit numbers below use OrbitControls' spherical convention:
+  - θ (azimuth) = `atan2(x, z)` from +z toward +x;
+  - φ (polar) from +y.
+
+### 7.3 Geometry build (`assets/js/viewer/model.js`)
+
+- **Walls:**
+  - Each wall is a `THREE.Shape` in its own (s, z) plane: the outline from `height` or `profile`, with one hole per opening.
+  - It is extruded by `thickness` with `ExtrudeGeometry({ depth, bevelEnabled: false })`, centred on the wall line, then placed.
+  - Material array: `[board.face, board.edge]`. Extrude group 0 is the caps (the board's faces); group 1 is the sides (every cut edge, including reveals).
+- **Joints:**
+  - At each meeting of two walls, the wall listed first in the data runs through, extended by t/2 past the meeting line. The other stops at its face.
+  - No two coplanar faces may overlap.
+  - The through wall's end shows as a pale edge strip on the other face, as a butt joint does in board.
+- **Mullions:**
+  - In `mullioned` openings, add `mullionsV` vertical and `mullionsH` horizontal bars.
+  - Each bar is 1.2u wide, full wall thickness, and extruded the same way, so its sides are `board.edge`.
+  - The panes stay open. There is no glass (§2).
+- **Slabs:**
+  - Plan outline shape with holes (circles at 64 segments), extruded downward from `z` by `thickness`.
+  - `[card.face, card.edge]`, or `[board.pale, board.edge]` for the deck.
+- **Stair:**
+  - One sloped card strip, `width` × run, 2u thick, from the landing edge at `zTop` down to the table.
+  - `count` scored lines across its top surface as `card.score` line segments, 0.05u above it.
+  - It is not modelled as steps; scoring is what the photographs show.
+- **Merging and flags:**
+  - Merge with `BufferGeometryUtils.mergeGeometries(…, true)` per level × material set (§9.2).
+  - Each merged mesh sets `castShadow` and `receiveShadow` and carries `userData.kind` and `userData.level`.
+  - Keep a parallel edge set: `EdgesGeometry(geom, 25)` per element, merged per level into a `LineSegmentsGeometry`, for line drawing (§9.5).
+- **Budget:** ≤ 25k triangles, built in ≤ 60 ms on the main thread.
+
+### 7.4 Camera
+
+- `PerspectiveCamera`.
+- **FOV rule:** the *smaller* of the horizontal and vertical FOV is 30°. If the free region's aspect a ≥ 1, `fov = 30`; otherwise `fov = 2·atan(tan(15°)/a)`. This is a normal lens, never wide-angle. Plan and Elevation use a near-orthographic 3° (§9.1).
+- **Near/far:** `near = max(0.05, d − 1.5R′)`, `far = d + 1.5R′`, where d is the camera distance and R′ is the bounding radius of the current (possibly exploded) model. Recompute on every tween step and zoom.
+- **Fit:**
+  - Given a direction, target, FOV and padding `pad` (fraction of the free region kept clear on each side), place the camera at `target + dir·d` with d₀ = R′ / sin(minFov/2).
+  - Project the 8 corners of the current bounding box into the free region's NDC.
+  - Set d ← d · max(|ndc|) / (1 − 2·pad).
+  - Iterate 4 times.
+
+### 7.5 Lighting rig
+
+**Environment:**
+
+```js
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+pmrem.dispose();
+```
+
+- `scene.background` stays `null`.
+
+**The lamp (key):**
+
+- `DirectionalLight(#FFF1DE, 2.4)`, `castShadow: true`.
+- **It is camera-relative, "over your shoulder".** World azimuth θ_L = θ_camera + `lamp.offset`. Elevation is `lamp.height`.
+- Position = target + 2R′·(cos e·sin θ_L, sin e, cos e·cos θ_L).
+- Default `offset = −40°` (from the viewer's left) and `height = 50°`.
+- So the model turns under a lamp that stays where you are. Shadows fall consistently, back and to the right, as on a photographer's table.
+
+**Rim:**
+
+- `DirectionalLight(#E9EEF4, 0.45)`, no shadow.
+- Azimuth θ_L + 160°, elevation 28°. It separates wall tops from the paper.
+
+**Light acceptance.** The swatches in §4.2 are the acceptance criteria. Tune intensities and `environmentIntensity` (allowed range 0.35–0.7) only within those targets.
+
+### 7.6 Shadows, ground and tone mapping
+
+**Renderer:**
+
+```js
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true,
+  stencil: true /* r170 default is false; required for section caps */, powerPreference: 'default',
+  preserveDrawingBuffer: false /* true only for ?render= */ });
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+renderer.localClippingEnabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, dprCap)); // dprCap starts at 2 (§14)
+```
+
+**Lamp shadow:**
+
+- `mapSize` is 2048² (1024² on the low tier, §14). `radius: 3` (PCF taps scaled, which gives a soft penumbra). `bias: −0.0003`, `normalBias: 0.002`.
+- **Shadow frustum:** on every lamp or geometry change, fit the orthographic shadow camera to the light-space AABB of the current bounding-box corners *and* their projections onto `y = 0` along the light direction. Add a 2% margin. This prevents cut-off long shadows.
+- The lamp's elevation is clamped to ≥ 12°.
+- Set `renderer.shadowMap.needsUpdate = true` only when:
+  - the lamp moves (including camera azimuth changes > 0.05°);
+  - the levels move;
+  - the cut plane moves.
+
+**Contact shadow** (`contact-shadow.js`, after three.js's `webgl_shadow_contact` example):
+
+- An orthographic camera looks up from `y = 0` over the plan bounding box × 1.4, capturing 0.6 (60u) of height. It renders a depth-darkness pass into a 512² render target.
+- Blur: horizontal then vertical, two iterations, amount 2.5/512 (`HorizontalBlurShader`, `VerticalBlurShader`).
+- Applied as a plane at `y = 0.001` with opacity 0.55, `depthWrite: false`, `renderOrder: −1`.
+- Re-render only when the levels or cut change: every 3rd frame during a tween, and once at rest.
+- Elements held more than 60u above the table leave no contact shadow. The cantilevers show as gaps of light. This is intended.
+
+**Ground:**
+
+- `PlaneGeometry(40, 40)`, rotated flat at `y = 0`, using the `ground` `ShadowMaterial`.
+- The page's paper shows everywhere else (P4).
+
+**Tone mapping:** `NeutralToneMapping` keeps hue and saturation close to the base colours, so tan stays tan and card stays card. Do not use ACES (it shifts hue) or AgX (it desaturates the board).
+
+### 7.7 Render loop (on demand)
+
+```js
+invalidate()  // called by controls 'change', tweens, sliders, resize, IO and visibility; starts rAF if not running
+frame(t): dt → active = tweens.step(t) | controls.update(dt) | autoRotate.step(dt) | pointerDown
+          updateLamp(); if (layoutDirty) contactShadow.update(); renderer.render(scene, camera); labels.update();
+          if (active) requestAnimationFrame(frame) else if (++quiet < 2) requestAnimationFrame(frame) else running = false
+```
+
+- `controls.update(dt)` returns `true` while damping is still moving. Stop as soon as all sources report rest.
+- An `IntersectionObserver` on `.stage` (threshold 0) and `visibilitychange` gate `invalidate()`. Off-screen or hidden means no frames.
+- A `ResizeObserver` on `.stage` triggers `setSize`, refits the current station without a tween (if a station is active), updates `LineMaterial.resolution`, and renders one frame.
+- Use `await renderer.compileAsync(scene, camera)` before the first frame.
+- After the first rendered frame, `performance.mark('viewer:first-frame')` runs and the poster is swapped out (§11).
+
+### 7.8 Idle auto-rotate
+
+Auto-rotate starts after **8 s** with no input, only when all of these are true:
+
+- the hero step is active;
+- the stage is ≥ 50% visible;
+- `prefers-reduced-motion: no-preference`;
+- the document is visible;
+- it has not already completed a revolution in this visit.
+
+Behaviour:
+
+- **Speed:** `controls.autoRotateSpeed = 0.667`, with `dt` in seconds. That is one revolution per 90 s.
+- It ramps from 0 to full speed over 1.5 s (`easeInOutCubic`).
+- It stops on any pointer, key, wheel or focus input, on a step change, or after 360°. It ramps down over 0.6 s, except on input, where it stops immediately.
+- The lamp follows the camera, so the shadow keeps its direction while the model turns: one slow turn on the table, then rest.
 
 ---
 
-## 7. Image treatment
+## 8. Interaction model
 
-**Sources** live in `assets/img/`:
+### 8.1 OrbitControls (`addons/controls/OrbitControls.js`, r170)
 
-- `view-0n.jpg|webp` at 1500×2000.
-- `view-0n-sm.jpg|webp` at 800×1067.
+```js
+controls.enableDamping = true; controls.dampingFactor = 0.08;      // reduced motion: 0.25
+controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.8; controls.panSpeed = 0.6;
+controls.screenSpacePanning = true;
+controls.minPolarAngle = 0.0009;                     // straight down allowed (Plan)
+controls.maxPolarAngle = THREE.MathUtils.degToRad(89.5);  // never under the table
+controls.minDistance = 0.35 * fitDistance; controls.maxDistance = 2.0 * fitDistance;  // reset on each station arrival
+controls.cursor.copy(bboxCenter); controls.maxTargetRadius = 0.6 * R;   // pan limit
+controls.mouseButtons = { LEFT: ROTATE, MIDDLE: DOLLY, RIGHT: PAN };    // Shift/Ctrl/⌘ + left = pan (built in)
+controls.touches = { ONE: ROTATE, TWO: DOLLY_PAN };
+controls.enableZoom = true;   // but see wheel rule
+// controls.listenToKeyEvents() is NOT called: keys are custom (§8.3).
+```
 
-Crops are cut **once** by a script (PIL or sharp) into `assets/img/crops/` as `.webp` (quality ≈ 80) and `.jpg` (quality ≈ 85). The crop rectangle *is* the file, so CSS never crops: no `object-fit: cover` and no `object-position`. That way overlays register exactly.
+**Wheel rule (no scroll-jacking):**
 
-**Crop table.** Coordinates are source px from the 1500×2000 masters. Each was checked by eye.
+- A plain mouse wheel always scrolls the page.
+- A capture-phase `wheel` listener on `.stage` calls `stopPropagation()` (without `preventDefault`) unless `e.ctrlKey` is set.
+- OrbitControls therefore only receives trackpad pinch (`ctrlKey` wheel) and Ctrl+wheel. Zoom is also available on the +/− buttons and keys.
 
-| ID | File | Source | Rect (x0, y0, x1, y1) | Size | Shows |
-|---|---|---|---|---|---|
-| F | `frontispiece` | view-04 | 0, 300, 1500, 1425 | 1500×1125 (4:3) | The whole eye-level elevation: upper box held out, folded-corner window, recessed glazed level, lower floor plate, folded wall, circle-cut terrace. Below the tissue box and the chair. A dark sliver of furniture shadow at top-left is kept as found. |
-| D1 | `d-circle` | view-03 | 400, 1150, 900, 1650 | 500×500 | The circle cut through the lower terrace, with cloth through it |
-| D2 | `d-corner-window` | view-04 | 100, 450, 700, 950 | 600×500 | Punched openings, one following the folded corner of the upper box |
-| D3 | `d-stair` | view-02 | 700, 950, 1200, 1450 | 500×500 | External stair: scored treads in dark card, landing on the cloth |
-| D4 | `d-glazing` | view-02 | 300, 220, 850, 560 | 550×340 | Long glazed wall with thin mullions, with cloth through it |
-| D5 | `d-slab` | view-01 | 780, 700, 1480, 1250 | 700×550 | The lighter, scuffed slab over the level below |
-| D6 | `d-wedge` | view-01 | 560, 220, 1240, 640 | 680×420 | Walls closing to a triangular point at the back, with cloth at the tip |
-| D7 | `d-meet` | view-03 | 760, 540, 1180, 900 | 420×360 | Walls on two directions running into each other, leaving sharp triangles (used in the essay) |
+**Near-orthographic exit:** if the user starts to rotate while `fov < 10°` (Plan or Elevation), tween the FOV back to 30° over 600 ms, keeping the framed height constant (a reverse dolly-zoom, §9.1).
 
-Also export an 800w version of F, and 50% versions of D1–D7 for screens under 600px.
+**Cancellation:** any user input cancels a running camera tween at its current state. It never snaps back.
 
-**Markup:** every image uses `<picture>` with webp first and jpg fallback.
+**Story context:**
 
-- Each `<img>` has `width` and `height` attributes equal to the file's pixels, plus `decoding="async"`.
-- Everything except F has `loading="lazy"`.
-- `sizes`:
-  - Plates: `(min-width: 900px) 62vw, 100vw`.
-  - F: `(min-width: 900px) 56vw, 100vw`.
-- F has `fetchpriority="high"` and is preloaded with `<link rel="preload" as="image" imagesrcset=… imagesizes=…>`.
-- Placeholder background is `--cloth` until load. No blur-up and no fade.
+- In the hero and the story, rotate is enabled for fine pointers; zoom is limited to pinch/Ctrl.
+- In the instrument section, everything is enabled.
 
-**Overlays.** Annotation markers and locator rectangles live in an absolutely positioned `<svg>` over the image, whose `viewBox` equals the image file's pixel box (`0 0 1500 2000` for plates). Coordinates are authored in **source pixels**, so they register at every width (grafted from N.T.S.).
+### 8.2 Touch (`(pointer: coarse)`)
 
-- They are invisible at rest.
-- A marker appears only while its letter key is hovered, focused or pressed.
-- A debug flag (`?debug=markers`) shows all markers at once, for checking registration at 360, 768 and 1440px widths. The error must be ≤ 2 CSS px.
+- By default the canvas has `touch-action: pan-y` and `controls.enabled = false`. One-finger drags scroll the page, so the stage never traps scroll.
+- In the instrument section, a **"Turn the model"** button (`aria-pressed`) enters handling mode:
+  - canvas `touch-action: none` and `controls.enabled = true`;
+  - a 1px `--card` outline inset 8px on the stage;
+  - the button label becomes "Done".
+- In handling mode: one finger rotates; two fingers pinch-zoom and pan.
+- Handling mode exits on "Done", on Esc, or when the stage leaves the viewport.
+- The hero and the story never enter handling mode. On touch they are scroll-driven only.
 
-**Alt text** describes only visible content, in the caption voice. For example, Plate 1: "High view from above of a model made of tan board walls and dark gray card floors, standing on a white patterned tablecloth. A long bar of rooms runs across the middle; at right, a lighter slab projects past the floor beneath it; at the back, walls close to a triangular point."
+### 8.3 Keyboard
 
-Plates never carry text on top. All text sits beside or beneath them.
+The `.viewer` wrapper is focusable (`tabindex="0"`). Keys act only while it has focus (P8). Each key press animates over 180 ms with `--ease-blade`, or instantly under reduced motion.
 
----
-
-## 8. Motion
-
-**Motion is a blade, not a bounce.** Only four things move:
-
-1. hairlines (drawn with `stroke-dashoffset`);
-2. `clip-path` (the knife cut, the diagram's floor fill, the contents rule);
-3. grid B's rotation in the diagram;
-4. the Data circle's radius (a registered custom property).
-
-Photographs never translate, scale, parallax or fade.
-
-| Token | Value |
+| Key | Action |
 |---|---|
-| `--ease-blade` | `cubic-bezier(0.2, 0, 0, 1)` (all transitions and animations) |
-| `--dur-cut` | 700ms (knife cut, floor-fill wipe) |
-| `--dur-circle` | 900ms (Data circle) |
-| `--dur-rotate` | 1200ms (grid B rotation) |
-| `--dur-draw` | ≤ 1200ms total per line group; stagger ≤ 80ms; coincidence dots draw together in 600ms |
-| `--dur-ui` | 160ms (contents rule, marker draw on key focus, link colour) |
+| ← / → | Azimuth ∓/± 10° |
+| ↑ / ↓ | Polar −/+ 6° (toward plan / toward the table) |
+| Shift + arrows | Pan 5% of the framed height |
+| `+` / `=` and `−` / `_` | Distance × 0.88 / × 1.14 (within limits) |
+| `0`–`6` | Stations: Overview, Over the deck, Over the stair, Over the terrace, At the table, Plan, Elevation |
+| `E` | Levels apart / together (tween) |
+| `D` | Line drawing on/off |
+| `R` or `Home` | Reset everything (§8.4) |
+| `Esc` | Leave handling mode; otherwise blur the viewer |
 
-**Scroll behaviour:**
+- The visible help text (`#viewer-help`, referenced by `aria-describedby`) reads: "With the model focused: arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, number keys 0 to 6 choose a view, R resets."
+- Focus ring: `outline: 2px solid var(--ink); outline-offset: -6px`, inset so it stays visible on the full-bleed stage.
 
-- Native scroll only: no scroll-jacking, no snap, no pinning longer than the sticky diagram, no smooth-scroll library.
-- `scroll-behavior: smooth` applies only inside `@media (prefers-reduced-motion: no-preference)`.
-- All triggers use `IntersectionObserver`; no `animation-timeline` dependency.
-- Each reveal (knife cut, Data circle) runs **once** and never reverses.
-- The diagram steps are *state*, not reveals: they follow whichever paragraph is active, in both directions.
+### 8.4 Reset
 
-**Progressive enhancement:**
+The "Reset everything" button (and `R` / `Home`) does all of the following:
 
-- Initial hidden states (clipped plates, closed circle) apply only under `html.js.motion-ok`. That class is set by an inline script when JS runs, `IntersectionObserver` exists, and `matchMedia('(prefers-reduced-motion: reduce)')` is false.
-- Without it, everything renders in its final state.
-- Elements already ≥ 35% visible at load (for example, after a deep link to `#plate-3`) render final with no animation.
+- tweens to the Overview station;
+- sets levels to 0 (tween);
+- sets the cut to None;
+- restores the lamp default (offset −40°, height 50°), tweened over 600 ms;
+- turns line drawing off;
+- turns "Mark the guesses" off.
 
-**`prefers-reduced-motion: reduce`:**
+It announces: "Reset. Overview, levels together, no cut, lamp from your left, model view."
 
-- Every element renders in its final state.
-- No clip animations, no rotation, no draws.
-- The diagram shows step 3 statically.
-- The Data circle is open.
-- Annotation markers appear instantly.
-- The loupe still works, because it follows input rather than animating.
+### 8.5 Camera tweens (`tween.js`, no library)
 
-The frontispiece (the LCP image) never animates.
+- Tweens interpolate:
+  - spherical θ by the shortest arc;
+  - φ linearly;
+  - framed height h = 2·d·tan(fov/2) linearly, with d derived from h;
+  - FOV in log(tan(fov/2)) space;
+  - the target linearly;
+  - the view offset linearly.
+- Duration = clamp(900 + 5 × Δ°, 900, 1800) ms, where Δ° is the angle between the start and end view directions. If the FOV changes by more than 2×, the minimum is 1300 ms.
+- Easing is `easeInOutCubic`.
+- Reduced motion: duration 0 (a cut, not a move).
+
+### 8.6 Live region
+
+- `<p id="viewer-status" class="vh" aria-live="polite">` announces state changes in words, never numbers of degrees or units. For example: "View: Plan." "Levels apart." "Plan cut through the middle level." "Lamp from your right, low." "Line drawing on."
+- Slider announcements fire on `change` (release), not `input`, and are throttled to one per 500 ms.
 
 ---
 
 ## 9. Signature moments
 
-### 9.1 The knife cut (Plates 1–4)
+### 9.1 Stations (named camera views)
 
-Each full plate is revealed once, the first time it is ≥ 35% visible (`IntersectionObserver` threshold 0.35). The reveal is an animated `clip-path` polygon whose leading edge is parallel to the plate's top-left→bottom-right diagonal. It sweeps from the bottom-left corner to the top-right corner over 700ms with `--ease-blade`.
+| Key | Station | θ | φ | Target | FOV | pad | Note |
+|---|---|---|---|---|---|---|---|
+| 0 | **Overview** | 52° | 58° | bbox centre | 30° | 10% | Home. Hero. Shows the long face, the folded planes and the terrace. |
+| 1 | **Over the deck** | −23° | 33° | bbox centre | 30° | 8% | Close to the first photograph's viewpoint |
+| 2 | **Over the stair** | −158° | 33° | bbox centre | 30° | 8% | Close to the second photograph's viewpoint |
+| 3 | **Over the terrace** | 115° | 34° | bbox centre | 30° | 8% | Close to the third photograph's viewpoint |
+| 4 | **At the table** | 25° | 60° | bbox centre | 30° | 8% | Close to the fourth photograph's viewpoint (low) |
+| 5 | **Plan** | 0° | 0.05° | bbox centre at y = 0.6 | 3° | 10% | Near-orthographic, straight down. The long face is at the bottom. |
+| 6 | **Elevation** | 0° | 89.5° | bbox centre | 3° | 10% | Near-orthographic. Looks squarely at the long face, at table height. |
+| — | *Circle* (story only) | 115° | 26° | centre of the terrace hole (from data) | 30° | — | d chosen so the hole's diameter spans 22% of the free region's smaller side |
 
-- In normalised plate coordinates (u = x/w, v = y/h) the revealed region is u − v ≤ c, with c going from −1 to +1.
-- The polygon keeps a constant vertex count, so it interpolates cleanly. Points outside the box are clipped by the box:
+- θ and φ for stations 1–4 come from the camera directions solved during the reconstruction (position − target of each solved camera), centred on the model and refitted for this page's lens. They are approximate, and the Method section says so.
+- **Dolly-zoom into Plan and Elevation.** The tween holds the framed height constant while the FOV drops from 30° to 3° and the camera pulls back about 10×. Perspective visibly drains out until the model lies flat as a drawing. Leaving these stations reverses it. This is the most "architectural" motion on the site, so give it the full 1300–1800 ms.
+- **Arrival:**
+  - `minDistance` and `maxDistance` are reset from the new fit;
+  - the station button gets `aria-pressed="true"`;
+  - the station label updates;
+  - the live region announces "View: [name]".
+- Any orbit by the user sets every station to `aria-pressed="false"` and the label to "View · Free".
 
-```css
-@keyframes knife {
-  from { clip-path: polygon(-200% -100%, 100% 200%, -200% 200%, -200% -100%); } /* c = -1 */
-  to   { clip-path: polygon(0% -100%, 300% 200%, -200% 200%, -200% -100%); }    /* c = +1 */
-}
-html.js.motion-ok .plate:not(.is-cut) img { clip-path: polygon(-200% -100%, 100% 200%, -200% 200%, -200% -100%); }
-html.js.motion-ok .plate.is-cutting img { animation: knife var(--dur-cut) var(--ease-blade) both; }
-```
+### 9.2 Levels apart
+
+**Datums.** From `meta.datums`: D1 = 90u, D2 = 186u. An element's level is set by its base `z0` (or a slab's `z`):
+
+| Level | Base range | Contents |
+|---|---|---|
+| Lower (L0) | < D1 | The stair, lower slabs, the terrace |
+| Middle (L1) | D1 ≤ base < D2 | Middle floor, the large room, the landing, the partitions |
+| Upper (L2) | ≥ D2 | The deck |
+
+**Elements that span a datum** (full-height walls, for example) are not split in geometry:
+
+- At t = 0 the original mesh is drawn.
+- At t > 0 it is replaced by one clone per band it spans.
+- Each clone's materials get two extra `clippingPlanes`: keep y ≥ datum_lo + offset_lo and y < datum_hi + offset_hi. These plane constants are updated every frame of the tween.
+- Clone materials use `side: DoubleSide`, so the opened cut reads as a hairline of board, as a sliced board would.
+- `clipShadows: true`.
+
+**Motion:**
+
+- Offsets: L1 rises 0.9·t and L2 rises 1.8·t (scene units). t ∈ [0, 1].
+- The tween runs 900 ms with `easeInOutCubic`. Reduced motion: instant.
+- Shadows and the contact shadow update during the move, so upper levels throw real shadows onto lower ones.
+- Camera fits use the exploded bounding box when t is at 1.
+
+**Level labels:**
+
+- At t ≥ 0.6, HTML labels fade in at the left end of each level, at its mid-height: "Upper level", "Middle level", "Lower level" (`--fs-label`, `--note`).
+- Each has a 24px horizontal `--card` leader.
+- They are positioned by projecting an anchor each rendered frame, and are `aria-hidden`.
+
+**Controls:**
+
+- A toggle button: "Lift the levels" / "Set them down" (`aria-pressed`).
+- A range input "Separation", 0–100, step 1. `aria-valuetext`: 0 → "Together", 1–39 → "Slightly apart", 40–79 → "Apart", 80–100 → "Fully apart".
+
+**Exclusive with the cut:** turning the cut on sets levels to 0 first (tween), and lifting the levels sets the cut to None. The live region says so.
+
+### 9.3 The cut
+
+One `THREE.Plane`, `cutPlane`, is shared by every model material (`clippingPlanes: [cutPlane]`, `clipShadows: true`). When the cut is **None**, the plane is parked at `constant = 1000`, so there is no shader recompilation on toggle.
+
+| Mode | Plane (keeps …) | Slider s ∈ [0, 1] maps to | Default s | Suggested view on entering the mode |
+|---|---|---|---|---|
+| **None** | — | — | — | — |
+| **Plan** | normal (0, −1, 0): keeps y ≤ h | h = lerp(0.12, top + 0.02, s) | 0.69 (h = 1.45, through the middle level) | If φ > 55°, tween φ to 38° (keep θ) |
+| **Section across** | normal (−1, 0, 0): keeps x ≤ c | c = lerp(xmin − 0.02, xmax + 0.02, s) | 0.55 | θ 72°, φ 62° |
+| **Section on the turned grid** | normal −û, where û = (cos θ_B, 0, −sin θ_B): keeps p·û ≤ c | c spans the bbox corners projected on û | 0.50 | θ 120°, φ 62° |
+
+- The suggested view is applied only when a mode is chosen, never while the slider moves. It is skipped if the user orbited in the last 3 s.
+- **Slider ticks** (`<datalist>`) in Plan mode: "Lower level" at s = 0.25 and "Middle level" at s = 0.69. Ticks are 1px × 8px `--board` marks.
+
+**Caps** (stencil, after three.js's `webgl_clipping_stencil` example), done per material class so the cut shows the right core:
+
+1. Board solids render back faces with `stencilZPass: IncrementWrap` and front faces with `DecrementWrap`, `colorWrite: false`, `depthWrite: false`, clipped by `cutPlane`.
+2. A cap plane, coincident with `cutPlane` and sized to the bounding box × 1.2, renders with `stencilFunc: NotEqualStencilFunc, ref 0`, material `cap.board`. It then clears stencil (`stencilZPass: ReplaceStencilFunc` to 0).
+3. Repeat for card solids with `cap.card`.
+
+Only when the cut is not None.
+
+**Result:** cutting through board reveals its pale core (`#E7D3B1`), as a knife does. Cutting card shows card. In line drawing, both caps use `draw.poche` (solid ink), which is the convention for walls cut in plan.
 
 **The blade line:**
 
-- An `<svg class="blade" viewBox="0 0 3 4" preserveAspectRatio="none" aria-hidden="true">` sits over the plate with `overflow: hidden`.
-- It holds one `<line x1="-3" y1="-4" x2="6" y2="8" stroke="var(--edge)" vector-effect="non-scaling-stroke">`. That line passes through (0,0) and (3,4), so it is parallel to the diagonal.
-- It is animated with `transform: translateX(-3px → 3px)` in user units (c = −1 → +1), with the same duration and easing.
-- At the end its `opacity` drops to 0 in a single step. This is the only opacity change, and it is on a line, not a photo.
+- While the slider is being dragged, and for 600 ms after, a hairline rectangle traces where the plane meets the bounding box × 1.15. It uses `LineMaterial`, 1 CSS px, `--board-deep`, opacity 0.7, and fades out over 240 ms.
+- When a story step brings the cut in, the plane descends from the top to its target over 700 ms with `--ease-blade`: the knife comes down.
 
-The photograph is cut open like board under a blade. It never moves or scales.
+**`aria-valuetext`:**
 
-The knife cut is skipped for the frontispiece, under reduced motion, and without JS.
+- Plan: "Above the model", "Through the upper level", "Through the middle level", "Through the lower level", depending on which band h is in.
+- Sections: "Near the start", "About a third of the way across", "Halfway across", "About two thirds of the way across", "Near the end".
 
-### 9.2 The collision diagram (section "Two grids")
+**Controls:**
 
-A square SVG, sticky (`position: sticky; top: calc(var(--head) + 8svh)`) in cols 1–6 at ≥ 900px. Three short paragraphs scroll past in cols 8–12.
+- Segmented buttons: "None", "Plan", "Section across", "Section on the turned grid" (`aria-pressed`, exactly one pressed).
+- A range input "Cut position", 0–100. It is `disabled` when the mode is None.
 
-**Geometry**, in module units (1 module = 1 user unit; strokes are non-scaling):
+### 9.4 The lamp (light study)
 
-- `viewBox="-2 -2 11 11"`.
-- **Grid A:** lines at every integer x and y from −2 to 9. `stroke: var(--note); stroke-opacity: .35`.
-- **Room A:** `<rect x="0" y="0" width="7" height="7">`, `stroke: var(--board)`, no fill.
-- **Grid B and room B** are inside nested groups, so that a CSS rotate pivots on the room's centre:
-  ```
-  <g transform="translate(3.5 3.5)">
-    <g class="rot">
-      <g transform="translate(-3.5 -3.5)">
-        [grid lines from −8 to 15]
-        <rect class="floor" x="1" y="1" width="5" height="5"/>
-      </g>
-    </g>
-  </g>
-  ```
-  - `.rot` takes `transform: rotate(0deg)` → `rotate(var(--theta))`, with default `transform-box: view-box` and `transform-origin: 0 0`.
-  - Room B (`.floor`) has `stroke: var(--board)` and `fill: var(--card)`, hidden by `clip-path: inset(0 100% 0 0)` until step 3.
-  - At θ, room B's corners land exactly on the grid-A points (3,0), (7,3), (4,7) and (0,4). It is inscribed in room A.
-- **Residual triangles:** four `<polygon>`s, `(0,0 3,0 0,4)`, `(3,0 7,0 7,3)`, `(7,3 7,7 4,7)` and `(4,7 0,7 0,4)`, each with `stroke: var(--board)` and `fill: none`. They are drawn by `stroke-dashoffset` and stay Paper. These are the leftover spaces, each a 3-4-5 triangle.
-- **Coincidence dots:** open circles, `r = 0.12`, `stroke: var(--ink)`, no fill, at every point (3,0) + a·(1,2) + b·(2,−1) inside the viewBox. This is the Σ5 lattice: one grid-B point in five lands on grid A. It includes all four corners of room B.
+- **Direction:** range −180…180, step 1, default −40. It sets `lamp.offset`.
+  - `aria-valuetext`: |v| ≤ 20 → "From behind you"; −100 ≤ v < −20 → "From your left"; 20 < v ≤ 100 → "From your right"; |v| > 100 → "From behind the model".
+- **Height:** range 12…80, step 1, default 50.
+  - `aria-valuetext`: < 25 → "Low", 25–55 → "Middle", > 55 → "High".
+- **Live behaviour:**
+  - Dragging moves the lamp directly (no tween). The shadow map re-renders each frame.
+  - The shadow frustum refits (§7.6), so long raking shadows are never cut off.
+  - Low light shows the scored stair treads, the board grain and the cantilever's long shadow across the paper.
+- **Readout:** a line beneath the sliders (`--fs-caption`, `--note`) combines the two value texts, e.g. "From your left, low."
+- **Honesty note** under the group (`--fs-caption`): "A lamp, not the sun: which way the model would face is not known."
+- There is no 3D gizmo. The shadows are the feedback.
 
-**Steps.** An `IntersectionObserver` with `rootMargin: "-50% 0px -50% 0px"` watches each paragraph.
+### 9.5 Line drawing (and "Mark the guesses")
 
-| Step | Trigger | State |
-|---|---|---|
-| 1 | Section enters | Grid A and room A only. Grid B is coincident with grid A (rotation 0), so it is invisible. |
-| 2 | ¶1 active ("two systems… turned… triangles") | `.rot` rotates 0 → `--theta` over 1200ms. When it finishes, the triangles draw (≤ 1200ms, 80ms stagger) and the dots draw together (600ms). |
-| 3 | ¶2 active ("card lies flat as floors") | Room B's floor wipes in with Card: `clip-path: inset(0 100% 0 0)` → `inset(0)` over 700ms. A floor where two systems collide; the triangles stay empty Paper. |
+**The swap is instant** (a cut, not a fade):
 
-¶3 leaves the diagram at step 3. Scrolling back up reverses the steps.
+- Model meshes switch to `draw.face` (white, unlit).
+- Edge sets (`LineSegments2` + `LineMaterial`, `draw.line`, 1.25 CSS px, clipped by `cutPlane`) become visible.
+- The ground shadow and the contact shadow are hidden.
+- Caps switch to `draw.poche`.
+- The stair's scored lines switch to ink.
+- Hidden lines are removed by depth (faces write depth and use `polygonOffset`).
+- The result reads as a white line axonometric on the page. In Plan with a cut, it reads as a true plan with poché walls.
 
-**Caption** (Inter caption, under the SVG): "Diagram of the idea, not a plan of the model."
+**Toggle:** "Line drawing" (`aria-pressed`). Line modules (`lines/*.js`) load by dynamic `import()` on first use, and are prefetched with `requestIdleCallback` after the first frame.
 
-**Accessibility:** `role="img"` with `aria-labelledby` pointing to a visually hidden description: "Two square grids. A second grid is turned against the first until one point in five coincides. A square room on the turned grid sits inside a square room on the first; the four leftover corners are triangles."
+**Optional, build last — "Mark the guesses":**
 
-**Below 900px and under reduced motion:** the diagram is static at step 3, not sticky, and placed after ¶1. It is plain SVG with no library.
+- Enabled only in line drawing.
+- Edges of elements with `confidence: "low"` become dashed (`dashed: true`, dash 4u, gap 3u; call `computeLineDistances()`) in `--note`.
+- `medium` stays solid ink.
+- A one-line legend appears under the toggle: "Dashed: placed by guess. Solid: seen in the photographs."
 
-### 9.3 The circle loupe (section "Look closer")
+### 9.6 Scroll choreography ("Around the model")
 
-**Contact sheet:**
+**Triggering:**
 
-- The four views are `-sm` webp images at equal height, `clamp(240px, 40svh, 420px)`, on a full-width `--cloth` band.
-- Each is an `<a href="assets/img/view-0n.jpg">`, so without JS it opens the full photograph as taken. This is the "plain view" grafted from Raking Light.
-- JS intercepts the click and opens a native `<dialog>` with `showModal()`.
+- Each `.step` is observed by one `IntersectionObserver` with `rootMargin: "-45% 0px -45% 0px"`. The active step is the one crossing the middle band of the viewport.
+- On activation, apply that step's state with tweens. Steps are **discrete triggers, not scroll-scrubbed**.
+- Rapid changes are debounced to 250 ms, and every tween starts from the current state.
+- Scrolling back up applies earlier states (fully reversible).
+- On desktop the user may orbit during a step. The next step tweens from wherever they left it.
 
-**Viewer (`<dialog class="viewer">`):**
+| Step | `data-step` | Station | Levels t | Cut | Lamp (offset, height) | Drawing | Extra |
+|---|---|---|---|---|---|---|---|
+| 0 | `home` | Overview | 0 | None | −40, 50 | off | Idle auto-rotate allowed (§7.8) |
+| 1 | `s1` | Over the deck | 0 | None | −40, 50 | off | — |
+| 2 | `s2` | Over the stair | 0 | None | −40, 50 | off | — |
+| 3 | `s3` | Over the terrace | 0 | None | −40, 50 | off | — |
+| 4 | `s4` | At the table | 0 | None | −60, 26 | off | The low lamp throws the cantilever's shadow out across the paper |
+| 5 | `plan` | Plan | 0 | Plan, s = 0.69 (descends after arrival, 700 ms) | −45, 55 | **on** (switches at the tween midpoint) | Regulating lines fade in after the cut lands (400 ms) |
+| 6 | `levels` | θ 52°, φ 55°, fitted to the exploded box | 1 (starts at 40% of the camera tween) | None | −40, 50 | off | Level labels |
+| 7 | `circle` | Circle | 0 | None | 0, 68 | off | The lamp shines through the hole and throws a disc of light onto the paper under the terrace. Verify at build time that the disc is visible from this camera; adjust the lamp offset within ±20° if it is not. |
 
-- Full viewport, `--paper` background, `::backdrop` is `--paper`. No blur.
-- Top bar (40px): buttons "Plate 1"–"Plate 4" (`aria-pressed`) and "Close".
-- The selected plate is shown at `height: calc(100svh - 72px)`, centred.
-- The full-resolution file loads on demand as the loupe's background: `image-set(url(view-0n.webp) type("image/webp"), url(view-0n.jpg) type("image/jpeg"))`.
+**Regulating lines (step 5 only):**
 
-**Loupe:**
+- Extend the centre line of every wall across the plan bounding box × 1.12.
+- Classify by direction: grid A (0°/90°) uses `reg.a`; grid B (θ_B, θ_B + 90°) uses `reg.b`.
+- Deduplicate collinear lines within 1u.
+- Draw them at y = cut height + 0.002, so they lie over the plan drawing.
+- They are the model's own lines extended, not an invented module.
+- They fade out over 240 ms when the step is left.
 
-- A 240px circle (160px under 600px viewport width), `border-radius: 50%`.
-- Double ring: `border: 1px solid var(--ink)` plus `outline: 1px solid var(--edge); outline-offset: -2px`. No shadow.
-- `background-size: 1500px 2000px` (**one source pixel per CSS pixel**).
-- `background-position: calc(120px - sx) calc(120px - sy)`, where sx = pointerX / displayedWidth × 1500 (and likewise for y).
-- It reuses the model's circle cut as an instrument for looking.
+**Entering the instrument section** restores the instrument's last state, or the Reset state on first entry (§8.4), with tweens.
 
-**Input:**
+**Reduced motion:** every step applies instantly. The cut appears without descending and the levels jump. There is no auto-rotate.
 
-- **Pointer:** the loupe follows the pointer.
-- **Touch:** drag, with the loupe drawn 140px above the finger so the finger doesn't hide it. Set `touch-action: none` on the image.
-- **Keyboard:** the image is focusable (`tabindex="0"`).
-  - Arrow keys move the loupe 24px, Shift+arrows 96px, Home re-centres it.
-  - Tab moves between the image, the plate buttons and Close.
-  - Esc closes (native) and returns focus to the thumbnail that opened the viewer.
+### 9.7 The cut floor plate (Data)
 
-**Live region:** `aria-live="polite"` announces the plate and region on change in a 3×3 grid, e.g. "Plate 3, lower left". Announcements are throttled to one per 500ms.
-
-**Instructions** (visible, Inter small): "Move the circle with a pointer, a finger or the arrow keys."
-
-### 9.4 The cut floor plate (section "Data")
-
-The closing section is a full-bleed `--card` ground with a circle cut through it, so the `--paper` beneath shows through. The last horizontal plane is cut the way the model's lower terrace is cut in Plates 3 and 4.
-
-```css
-@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-#data { --r-final: calc(2 * var(--pitch) - var(--gutter) / 2); /* diameter ≈ 4 columns */
-        --r: var(--r-final);
-        -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 0.5px));
-                mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 0.5px)); }
-html.js.motion-ok #data:not(.is-open) { --r: 0px; }
-html.js.motion-ok #data.is-open { transition: --r var(--dur-circle) var(--ease-blade); }
-```
-
-**Placement and ring:**
-
-- The circle is centred on cols 9–12 at ≥ 900px and vertically centred in the section. Below 900px it sits beneath the text, with diameter = 60% of the content width.
-- An absolutely positioned ring (`border: 1px solid var(--edge); border-radius: 50%`, sized `2 * var(--r)`) traces the cut edge, as the paler rim does around the model's circle.
-- The circle opens once, when the section is ≥ 35% visible, over 900ms. It is static and open under reduced motion.
+- The closing section keeps the old moment: a full-bleed `--card` ground with a circle cut through it, so the paper shows through, as it shows through the terrace above.
+- The CSS radial mask, ring (`--edge`, 1px) and one-shot opening (900 ms, when ≥ 35% visible) are kept.
+- The circle is centred on cols 9–12 at ≥ 900px, with a diameter of about 4 columns. Below 900px it sits beneath the text at 60% of the content width.
+- Under reduced motion it is static and open.
+- `@property --r` falls back to open.
 
 ---
 
-## 10. Page outline
+## 10. Motion summary and reduced motion
 
-Folio numbers `01`–`07` appear in the running head. Section titles are h2 in Bodoni. The h1 is the site title.
+| What moves | How | Duration | Easing |
+|---|---|---|---|
+| Camera (stations, steps, reset) | Spherical + target + FOV + view-offset tween | 900–1800 ms (§8.5) | `easeInOutCubic` |
+| Levels | Offsets L1/L2 | 900 ms | `easeInOutCubic` |
+| Cut plane (story only) | Descends to target | 700 ms | `--ease-blade` |
+| Lamp (reset only) | offset and height | 600 ms | `easeInOutCubic` |
+| Keyboard nudges | Camera | 180 ms | `--ease-blade` |
+| Auto-rotate | 90 s per revolution, 1.5 s ramp, one revolution max | — | — |
+| Poster → canvas | Opacity crossfade | 300 ms | linear |
+| UI (pressed fill, tick draw, labels, blade line) | Opacity / `clip-path` | 160–240 ms | `--ease-blade` |
+| Data circle | `--r` | 900 ms | `--ease-blade` |
 
-### 01 · `#frontispiece` — "Board and Card"
+Nothing else moves. There is no parallax, no text animation, and no hover motion on the model.
 
-- **Purpose:** open like a book. One photograph, one title, nothing else.
+**`prefers-reduced-motion: reduce`:**
+
+- All tweens have duration 0.
+- No auto-rotate.
+- Damping factor 0.25.
+- The cut appears in place.
+- The poster swaps without a crossfade.
+- The Data circle is open.
+- `scroll-behavior: smooth` applies only under `no-preference`.
+- The user can still orbit. Input-driven motion is not animation.
+
+---
+
+## 11. Fallbacks
+
+**Poster (always):**
+
+- `.stage` contains `<img class="stage__poster" src="assets/img/render/home-1600.webp" srcset="… home-800.webp 800w, … home-1600.webp 1600w" sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="1000" fetchpriority="high" decoding="async" alt="[canvas label]">`.
+- It is positioned in the hero's free region with `object-fit: contain`.
+- It is the LCP element.
+- After the first canvas frame, the canvas fades in over 300 ms, then the poster gets `hidden` and `aria-hidden` (the canvas carries the label).
+
+**No WebGL** (renderer creation throws, no `WebGL2RenderingContext`, or the module graph fails):
+
+- An inline classic script sets `html.js`.
+- If `html.viewer-ready` is not set within 8 s, or `viewer.js` reports failure, add `html.viewer-failed`. A `nomodule` script also adds it.
+- Under `.viewer-failed`:
+  - the stage is no longer sticky;
+  - the poster stays;
+  - each story step shows its own render inline (`<img data-src>` cloned from `<template id="step-renders">`, `assets/img/render/step-n-1200.webp`, `loading="lazy"`) above its text;
+  - the instrument section is replaced by: "Your browser could not draw the 3D model. The views above are still renders of the same reconstruction."
+
+**No JS:** `<noscript>` contains the same step renders inline and the same sentence.
+
+**Context loss:**
+
+- On `webglcontextlost`, call `preventDefault()`, show the poster and stop the loop.
+- On `webglcontextrestored`, rebuild materials and targets and re-render.
+
+**Generating renders.** `tools/render-fallbacks.mjs` (Node + Playwright Chromium with `--use-angle=swiftshader --enable-unsafe-swiftshader`) opens `index.html?render=<step>&w=…&h=…`.
+
+- That mode hides all UI, sets `preserveDrawingBuffer: true`, applies the step state without tweens, renders one frame with a transparent background, and sets `document.documentElement.dataset.rendered = "1"`.
+- The script saves `canvas.toDataURL('image/png')` and `tools/encode.py` (PIL) writes WebP q82 with alpha.
+
+| Output | Size budget |
+|---|---|
+| `home-1600.webp` | ≤ 110 KB |
+| `home-800.webp` | ≤ 45 KB |
+| `step-1…7-1200.webp` | ≤ 70 KB each |
+| `og.png` (1200×630, Overview on `--paper`) | ≤ 200 KB |
+
+These are renders of the reconstruction, never photographs (P1).
+
+---
+
+## 12. Page outline
+
+Folios `01`–`05` appear in the running head. h2s are Bodoni. Step titles are h3 (Inter 500) under a Bodoni step numeral.
+
+**Copy tone throughout:**
+
+- Present tense, plain, short sentences.
+- Describe first, interpret second, hedge the interpretation.
+- American spelling.
+- Rooms have no uses.
+- Positions are given relative to the current view ("at right", "over its far end"), never by compass.
+- The model is "the model"; the 3D object is "the reconstruction" when the difference matters.
+
+Copy below is final draft. Edit for rhythm only, never for facts.
+
+### 01 · `#model` — Hero (step `home`)
+
 - **Layout:**
-  - Crop **F** (view-04, 4:3), flush left at `min(56vw, 1500px)`, vertically centred.
-  - In the title block, bottom-aligned with the photo's lower edge:
-    - h1 "Board and Card" (`--fs-display`);
-    - the subtitle "A study model in four views" (`--fs-lead`, `--note`);
-    - the label "Frontispiece. Detail, from Plate 4. At eye level." (`--fs-label`).
-  - Below 900px: full-bleed photo, then the title block.
-- **Image:** F with `fetchpriority=high`, preloaded, webp/jpg, no reveal.
-- **Alt:** "At eye level: the model's upper box, with punched openings, held out past a glazed level beneath it; at right, a folded wall and a terrace with a circle cut through it."
+  - **≥ 900px:** the stage fills the viewport. The title block sits in cols 1–5, bottom-aligned 12svh above the stage bottom.
+  - **< 900px:** the title block follows the stage.
+- **Title block:**
+  - h1 "Board and Card".
+  - Subtitle (`--fs-lead`, `--note`): "A study model, rebuilt in three dimensions".
+  - Instruction (`--fs-label`):
+    - fine pointer: "Drag to turn it · Scroll to go round it";
+    - coarse pointer: "Scroll to go round it".
+  - Caption (`--fs-caption`): "A reconstruction from four photographs. Proportions are approximate, and the photographs are not shown."
+  - `<details>` with summary "Describe the model in words" containing `#model-desc`.
+- **`#model-desc`:** "A study model made of tan board walls and dark card floors, with no roof and no base. A long bar of rooms runs across the front; over one end lies a deck of paler board. A large rectangular room is turned against the bar and held above the table at one corner; a stair of scored card runs along its outer wall between the table and a landing. Behind the bar, a long wall on the turned grid ends in a sharp point, and two tall folded wall planes hold a low terrace with a circle cut through its floor. It reads as roughly three levels. This is a reconstruction from photographs; its proportions are approximate."
 
-### 02 · `#contents` — "List of plates"
+### 02 · `#around` — "Around the model" (steps 1–7)
 
-- **Purpose:** a monograph's list of plates, eight rows.
+- **Lead** (with the h2, at the top of the first step block): "Seven stops around the model. Four are close to where the photographs were taken; the others flatten it, lift it apart, and look through it."
 - **Layout:**
-  - h2 in cols 1–4.
-  - An `<ol>` in cols 5–12. Each row is one `<a>` with a 1px `--card` top rule. Columns in each row:
-    1. a thumbnail (96px wide, 3:4, from the `-sm` webp; only for Frontispiece and Plates);
-    2. a label ("Plate 1") in Inter 16 tabular `--board-deep`;
-    3. a viewpoint label (`--fs-label`);
-    4. a one-line description (`--fs-body`).
-  - On hover or focus, a 1px `--board` vertical rule draws beside the row (`clip-path` inset, 160ms). No zoom.
-- **Rows:**
+  - Each `<article class="step" data-step="…">` is `min-height: 100svh` (80svh below 900px).
+  - Text sits in cols 1–4, vertically centred.
+  - Each step has: a Bodoni numeral (`--fs-numeral`, `--ink`), the h3 station name, and one paragraph (≤ 75 words).
 
-| Label | Viewpoint | Description |
-|---|---|---|
-| Frontispiece | At eye level | A detail of Plate 4. |
-| Plate 1 | From above | A long bar of rooms; at right, a lighter slab runs out past the floor below. |
-| Plate 2 | From above | A long glazed wall; a large rectangular room; a stair down to the table. |
-| Plate 3 | From above | Volumes turned against each other; a circle cut through the lower terrace. |
-| Plate 4 | At eye level | An upper box held out past the glazed level beneath it. |
-| Details | — | Six crops from the four plates. |
-| Look closer | — | The four photographs under a loupe. |
-| Data | — | What is known, and what is not. |
+**1 · Over the deck.** "The model has no roof, so from above the pale top edges of its walls draw the rooms almost as a plan would. A long bar of rooms runs across the front. Over its right-hand end lies a deck of paler board, which appears to run out past the level beneath it."
 
-There is no rotated-grid field here; grid B first appears in the diagram.
+**2 · Over the stair.** "From the other side, a long wall carries a band of openings divided by thin mullions. A large rectangular room is turned against the bar. Along its outer wall, a stair of scored dark card runs between the table and a landing at the room's corner; beside the landing stands a small walled triangle."
 
-### 03 · `#two-grids` — "Two grids"
+**3 · Over the terrace.** "From here the two directions are easiest to see. The large room, and a long wall that ends in a sharp point, follow one grid; the bar follows another, turned against it. Where they meet they leave triangular spaces that no room fills. Two tall wall planes fold away from the end of the bar and hold a low terrace between them."
 
-- **Purpose:** the only essay. Three paragraphs, ≤ 350 words, interpreting the visible formal idea. Every claim is hedged and points to a plate.
-- **Layout:** the sticky diagram (§9.2) in cols 1–6; paragraphs in cols 8–12, spaced ≥ 60svh apart so each can drive a step. Detail **D7** hangs after ¶1, flush to the right column edge, rendered at ≤ 420px.
-  - D7 caption: "Where the grids meet. Detail, from Plate 3. Walls on two directions run into each other and leave sharp triangular spaces."
-- **Copy (final draft; edit only for rhythm, never for facts):**
-  - ¶1: "Seen from above, the model has no roof. The pale top edges of its walls draw the rooms almost as a plan would (Plates 1–3). Two orthogonal systems appear to be at work, turned against each other, and neither gives way. Where they cross, the leftover spaces are triangles (Plate 3)."
-  - ¶2: "Two materials do two jobs. Tan board stands up as walls, and its cut edges show as a paler line. Dark card lies flat as floors. Openings are cut straight through the board: punched windows, one of which follows a folded corner (Plate 4), and long walls of glazing divided by thin mullions (Plates 2 and 3). Through the glazing, the tablecloth."
-  - ¶3: "Some parts are held from one side. The upper box projects past the glazed level beneath it (Plate 4), and a lighter slab runs out over the floor below (Plate 1). A stair leaves the model and lands on the table itself; there is no base (Plate 2). At the lower terrace a circle is cut through the floor, and the cloth shows through it (Plates 3 and 4). It reads as the most deliberate cut in the model: a round hole among straight lines."
+**4 · At the table.** "At table height, the upper box is held out past the level beneath it, with only the table under its end. A high slot is cut into its long wall, and a lower opening appears to follow a fold in the wall. Under the pale deck, a recessed level stands behind tall openings divided by mullions and a transom."
 
-### 04 · `#plates` — "Plates"
+**5 · Plan.** "Cut through and drawn in line, the model becomes a plan, and the two grids show. Hairlines extend its walls: gray for the grid of the bar, tan for the turned grid. In this reconstruction the turned grid is set at forty-five degrees to the first; the photographs suggest it, but cannot fix it."
 
-- **Purpose:** the core. Each view is a full plate with lettered annotations (a–e) that name only visible features.
-- **Lead:** "Four photographs, shown whole and as taken. Letters beside each plate point to what it shows."
+**6 · Three levels.** "Lifted apart at its floors, it reads as roughly three levels: a lower level close to the table, a middle level shared by the bar and the large room, and the pale deck on top. Some walls rise through all three. Parts of the middle level are held above the table with nothing beneath them."
+
+**7 · A round hole.** "On the low terrace, a circle is cut clean through the floor. In the model, the tablecloth shows through it; here, the page does, and the lamp throws a disc of light through it onto the paper. Among so many straight cuts, it reads as the most deliberate one."
+
+### 03 · `#handle` — "Handle it" (instrument)
+
+- **Lead:** "Turn it, lift it apart, cut through it and move the lamp. Every control also works from the keyboard."
 - **Layout:**
-  - Four `<figure class="plate" id="plate-n">` elements, each `--plate-h` tall, anchored right, left, right, left. Each is revealed by the knife cut and separated by `--gap-section`.
-  - The caption block on the free side holds:
-    - a Bodoni numeral (`--fs-numeral`, `--ink`);
-    - the label "Plate n";
-    - the annotation key, an `<ol>` of `<button aria-pressed>` with letter (`--board-deep`, tabular) and text (`--fs-small`);
-    - the caption.
-  - Hovering, focusing or pressing a letter draws its double-hairline circle on the photo in 160ms (`stroke-dashoffset`). It disappears when focus or hover leaves, unless pressed.
-- **Images:** view-01 to view-04, full frame, with `srcset` 800w/1500w.
-- **Captions and keys.** Marker coordinates are source px (cx, cy, r), approximate, to be verified on the debug page.
+  - **≥ 900px:** `<form class="panel">` (submit prevented) in cols 1–3 (1–4 at 900–1199). The free region is to the right. The section is `min-height: 100svh`. If the panel is taller, the section grows and the stage stays pinned.
+  - **< 900px:** the panel follows the stage in flow.
+  - Groups are `<fieldset>`s with `<legend>` (`--fs-label`), separated by 1px `--card` top rules and `--sp-4` spacing.
+- **Groups, in order:**
+  1. **View:** seven buttons in a 2-column list. Each shows its key hint (`--board-deep`, tabular) and name: "0 Overview", "1 Over the deck", "2 Over the stair", "3 Over the terrace", "4 At the table", "5 Plan", "6 Elevation".
+  2. **Levels:** "Lift the levels" toggle and "Separation" slider (§9.2).
+  3. **Cut:** four-way segmented control and "Cut position" slider (§9.3).
+  4. **Lamp:** "Direction" and "Height" sliders, readout, honesty note (§9.4).
+  5. **Drawing:** "Line drawing" toggle and the optional "Mark the guesses" (§9.5).
+  6. "Reset everything".
+- **Keyboard help** (`#viewer-help`, `--fs-caption`) sits under the panel.
+- **Component styling:**
+  - **Buttons:** Inter 14/500, min 44×44px, transparent, 1px `--card` bottom border. Hover text is `--board-deep`. Pressed is `--card` fill with `--paper` text.
+  - **Ranges:** 44px hit height, 1px `--card` track, 18px `--paper` thumb with a 1px `--ink` ring (`border-radius: 50%`). `--paper-deep` thumb on hover.
+  - **Segments:** divided by 1px `--board` vertical rules.
+  - No rounded rectangles. No icons, except the text glyphs "+" and "−" on the zoom tools, which carry `aria-label`s "Zoom in" and "Zoom out".
 
-**Plate 1** (view-01). Caption: "Plate 1. From above. A long bar of rooms with dark gray floors. At right, a lighter slab runs out past the floor beneath it; at the back, walls close to a triangular point."
+### 04 · `#method` — "How it was rebuilt"
 
-| Letter | Feature | cx | cy | r |
-|---|---|---|---|---|
-| a | Lighter slab, projecting past the level below | 1130 | 880 | 170 |
-| b | Triangular point at the back | 960 | 330 | 110 |
-| c | Dark gray card floors | 330 | 760 | 120 |
-| d | Two slot openings in the end wall | 745 | 1180 | 70 |
-| e | A dark triangular opening where the floor appears cut away | 1060 | 740 | 90 |
+The stage is not visible here. The section is plain paper, with text in cols 2–7 and certainty lists in cols 8–12.
 
-**Plate 2** (view-02). Caption: "Plate 2. From above. A long wall glazed with thin mullions; through it, the tablecloth. At right, a large rectangular room. At bottom right, a stair descends and lands on the table."
+- ¶1 "The model was rebuilt from four photographs: three from above and one from near table height. Corners that appear in more than one photograph — the ends of the long bar, the corners of the large room, the tip of the long wall, the ends of the stair — fixed where the cameras stood and where the main walls are. The rest was placed by eye, on one of the two grids."
+- ¶2 "Proportions are approximate. Heights may be off by a tenth or so, and the angle between the grids is a choice, not a measurement. The model's real size is not known, so nothing here has a scale."
+- ¶3 "Some parts no photograph shows clearly: the floor beneath the deck, the lower level inside the bar, some partitions, the floor of the small triangle by the stair. They are drawn as the most plausible guess, and listed below."
+- ¶4 "Four of the views — Over the deck, Over the stair, Over the terrace, At the table — are set close to where the photographs were taken from. The photographs themselves are not reproduced."
+- **Certainty lists:**
+  - Three `<h3>` + `<ul>` pairs: "Seen clearly" (`high`), "Seen in part" (`medium`), "Placed by guess" (`low`).
+  - They list element `name`s from `model.json`, written into the HTML at authoring time, so they work without JS.
+  - Each `<li>` is followed, in `--note`, by "in all four photographs", "in three", "in two" or "in one", from `seen`.
 
-| Letter | Feature | cx | cy | r |
-|---|---|---|---|---|
-| a | Long glazed wall, with the cloth seen through it | 560 | 380 | 150 |
-| b | Large rectangular room | 1130 | 820 | 170 |
-| c | Stair landing on the table | 930 | 1220 | 120 |
-| d | Sharp triangular wall plane | 180 | 860 | 130 |
-| e | Two slot openings in a folded wall | 360 | 990 | 60 |
+### 05 · `#data` — "Data" (in `<footer>`)
 
-**Plate 3** (view-03). Caption: "Plate 3. From above. Volumes turned against each other. A circle is cut through the lower terrace; the tablecloth shows through it."
-
-| Letter | Feature | cx | cy | r |
-|---|---|---|---|---|
-| a | Circle cut through the lower terrace | 530 | 1415 | 90 |
-| b | Tall wall with a grid of glazing | 380 | 700 | 170 |
-| c | Stair projecting outward | 1270 | 720 | 140 |
-| d | Triangular spaces where the directions meet | 970 | 720 | 120 |
-| e | Large rectangular room | 990 | 420 | 160 |
-
-**Plate 4** (view-04). Caption: "Plate 4. At eye level. An upper box is held out past the level beneath it. Below, a recessed level glazed with mullions and transoms; at right, a folded wall and the circle-cut terrace, seen at a low angle."
-
-| Letter | Feature | cx | cy | r |
-|---|---|---|---|---|
-| a | Underside of the upper box, held out | 230 | 850 | 80 |
-| b | Punched opening that follows a folded corner | 315 | 760 | 110 |
-| c | Recessed glazed level | 750 | 700 | 170 |
-| d | Lower floor plate | 720 | 1010 | 120 |
-| e | Terrace with a circle cut through it | 1310 | 885 | 80 |
-
-**Plate alt texts:**
-
-- Plate 1: see §7.
-- Plate 2: "View from above. At top, a long wall glazed with thin mullions, the tablecloth visible through it; at right, a large rectangular room; at bottom right, a stair descends to the table; at left, a sharp triangular wall plane."
-- Plate 3: "View from above. Volumes turned against one another at sharp angles. At left, a tall wall with a grid of glazing; at right, a stair projects outward; at bottom, a lower terrace with a circle cut through its floor, the tablecloth showing through."
-- Plate 4: "Low, eye-level view. An upper box with punched horizontal openings, one following a folded corner, is held out past the levels below it; beneath it, a recessed level glazed with mullions and transoms, then a lower floor plate. At right, a folded wall plane and a terrace with a circle cut through it. Furniture is visible behind the table."
-
-### 05 · `#details` — "Details"
-
-- **Purpose:** this is where the craft shows: cut edges, card floors, scuffs, small imperfections.
-- **Lead:** "Six crops, each shown no larger than the photograph allows."
-- **Layout:**
-  - Six figures alternate between a start at col 2 and a start at col 7, each ≤ 6 columns and ≤ native width.
-  - The caption sits beneath, with a 64px-wide thumbnail of the parent plate beside it. The thumbnail carries an SVG locator rectangle (double hairline) showing where the crop comes from.
-  - Each detail title is h3 (Inter 500).
-- **Captions:**
-  - **D1 The circle.** "Detail, from Plate 3. A round hole cut cleanly through the dark card of the lower terrace; the cloth's pattern shows through it."
-  - **D2 The window that follows the corner.** "Detail, from Plate 4. The end wall of the upper box folds, and a punched opening follows the fold."
-  - **D3 The stair.** "Detail, from Plate 2. Treads scored into dark card, beside a tan wall; the last landing rests on the cloth."
-  - **D4 The glazed wall.** "Detail, from Plate 2. Tall panes divided by thin mullions; through them, the tablecloth."
-  - **D5 The lighter slab.** "Detail, from Plate 1. A paler, scuffed board surface between tan walls, with a dark floor beneath it."
-  - **D6 The wedge.** "Detail, from Plate 1. At the back, two walls close to a point; the cloth shows in the gap at the tip."
-
-### 06 · `#look-closer` — "Look closer"
-
-- **Purpose:** the interactive viewer. It replaces the expected zoomable gallery with one instrument taken from the model's own circle.
-- **Lead:** "Choose a photograph. Move the circle with a pointer, a finger or the arrow keys to see it at full resolution."
-- **Layout:**
-  - Contact sheet on a `--cloth` band, then the loupe dialog (§9.3).
-  - Caption under the sheet: "Contact sheet. The four photographs as taken."
-- **Images:** `-sm` webp on the sheet. The full files load only when the viewer opens.
-
-### 07 · `#data` — "Data"
-
-- **Purpose:** the project-data block found in every monograph, filled in honestly, on the cut Card floor plate (§9.4).
-- **Text colours:** h2 and values in `--paper`; labels and colophon in `--edge`.
-- **Content:** a `<dl>` in cols 1–7, with labels (`dt`) in Inter 11 uppercase and values (`dd`) in Bodoni `--fs-data`:
+The card floor plate with the cut circle (§9.7). h2 and values are in `--paper`; labels and colophon are in `--edge`. A `<dl>` sits in cols 1–7: `dt` in `--fs-label`, `dd` in Bodoni `--fs-data`.
 
 | Label | Value |
 |---|---|
@@ -730,180 +1053,214 @@ There is no rotated-grid field here; grid B first appears in the diagram.
 | Program | Unknown |
 | Scale | Unknown |
 | Materials | Tan board; dark card (as seen) |
-| Photographs | Four, on a white patterned tablecloth, shown as taken |
+| Source | Four photographs, not reproduced |
+| This model | A reconstruction; proportions approximate |
 
-- **Colophon** (Inter caption, `--edge`, cols 1–7, beneath):
-  - "Set in Bodoni Moda and Inter. The rotated grid in the diagram follows the diagonal of the photographs' 3:4 frame; it is not measured from the model."
-  - "Who made the model, where, when and for what are not known. Nothing here guesses."
-- **Image:** none. The circle mask reveals the Paper beneath, so the page ends on a plane cut like the model's terrace.
+**Colophon** (`--fs-caption`, `--edge`):
 
-**Copy tone (all sections):**
-
-- Caption voice: present tense, declarative, plain, short sentences.
-- Describe first, interpret second, and always hedge the interpretation.
-- American spelling.
-- Rooms are never given uses ("a large rectangular room", never "the living room").
-- Caption formula: "Plate n. [Viewpoint]. [What is visible.]"
-- The only repetition used for effect is "Unknown" in Data.
+- "Set in Bodoni Moda and Inter. Drawn in the browser with three.js."
+- "Who made the model, where, when and for what are not known. Nothing here guesses at them; only the shape is estimated."
 
 ---
 
-## 11. Accessibility requirements (WCAG 2.2 AA)
+## 13. Accessibility (WCAG 2.2 AA)
 
-**Structure and navigation:**
+**Structure:**
 
-- Landmarks: `<header>` (running head), `<main>`, and a `<footer>` holding `#data`.
-- A skip link, "Skip to plates", is the first focusable element.
-- Heading order: one h1, then an h2 per section, then h3 for plates and details.
-- Every image is in `<figure>` with `<figcaption>` and has alt text per §7 and §10. The diagram uses `role="img"` plus a hidden description. Decorative SVGs (blade line, rings) are `aria-hidden="true"`.
+- `<header>` (running head), `<main>`, and `<footer>` (Data).
+- One h1, an h2 per section, and h3 for steps, groups and certainty lists.
+- `<html lang="en">`.
 
-**Contrast:** text pairs as in §4. Photo overlays use the double hairline so they reach ≥ 3:1.
+**Skip links** (first focusable elements):
+
+- "Skip to the controls" → `#handle`.
+- "Skip past the 3D model" → `#method`.
+
+**Canvas:**
+
+```html
+<div class="viewer" tabindex="0" role="group" aria-roledescription="3D viewer"
+     aria-label="Model viewer" aria-describedby="viewer-help">
+  <canvas role="img" aria-label="Three-dimensional reconstruction of an architectural study model in tan board and dark card, standing on the page."
+          aria-describedby="model-desc"></canvas>
+</div>
+```
+
+- The text description (`#model-desc`) is also a visible disclosure in the hero.
+- Level labels and the station label are `aria-hidden`. The live region carries them.
+
+**Controls:**
+
+- Every control is a native `<button>` or `<input type="range">` with a visible `<label>`.
+- Toggles and single-choice groups use `aria-pressed`.
+- Sliders have `aria-valuetext` in words.
+- Disabled sliders use the `disabled` attribute.
+- Targets are ≥ 44×44px.
+- No hover-only information.
+
+**Keyboard:**
+
+- Full parity (§8.3). Keys are scoped to the focused viewer.
+- Tab order: skip links → hero details → viewer (when the stage is in the tab flow at hero and instrument) → panel groups in visual order → method → data.
 
 **Focus:**
 
-- Always visible: `outline: 2px solid var(--ink); outline-offset: 3px` on Paper and Cloth, and `--edge` on Card.
-- This is the one exception to the 1px rule, and it is never removed.
-- It follows `border-radius` on circular controls.
+- `outline: 2px solid var(--ink); outline-offset: 3px` (on the viewer: −6px). `--edge` on Card.
+- Never removed.
 
-**Targets:** annotation letter buttons, plate buttons and Close are ≥ 44×44px hit areas (visual letters can be smaller).
+**Live region:** §8.6.
 
-**Annotations:**
+**Motion:** §10. Nothing flashes, and nothing autoplays except the one opt-out-able slow turn. That turn stops on any input and is off under reduced motion.
 
-- Letters are `<button aria-pressed>` with `aria-describedby` pointing to the feature text. They toggle on tap or Enter, so touch and keyboard users get the same markers.
-- The marker SVG is `aria-hidden`, because the key text carries the meaning.
+**Touch:** the page never traps scroll (§8.2).
 
-**Loupe:**
+**Reflow and zoom:**
 
-- Fully keyboard-operable, with a live region and a visible instruction.
-- The dialog uses native `showModal()` for focus containment, and focus returns to the trigger on close.
-- Without JS, thumbnails link to the full images.
-
-**Motion:** `prefers-reduced-motion` handled per §8. No autoplay and nothing that flashes.
-
-**Reflow and zoom:** works at 320px width and at 200% text zoom with no horizontal scroll. Plates scale to 100% width. The fixed running head becomes static when the viewport height is under 500px.
-
-**Language:** `<html lang="en">`. No text appears inside images.
+- Works at 320px and at 200% text zoom with no horizontal scroll.
+- The stage is `min-height: 280px`.
+- The panel wraps.
 
 **Test:**
 
-- axe-core reports 0 violations.
-- Lighthouse Accessibility is 100.
-- A manual keyboard pass covers the skip link → contents → each annotation key → the viewer (open, move, switch plates, Esc).
-- A VoiceOver/NVDA spot check covers the diagram description and the live region.
+- axe-core reports 0 violations and Lighthouse Accessibility is 100.
+- A keyboard-only pass: skip link → viewer (turn, zoom, stations, E, D, R) → each panel control → Esc.
+- VoiceOver/NVDA spot checks for the canvas label, the description, the slider value texts and the announcements.
 
 ---
 
-## 12. Performance requirements
+## 14. Performance budget
 
-**Stack:**
+**Transfer before first frame** (gzip):
 
-- Single `index.html`.
-- `assets/css/site.css` ≤ 25 KB raw.
-- `assets/js/site.js` ≤ 12 KB minified+gzipped: IntersectionObservers, knife cut, diagram steps, annotation keys, viewer/loupe, running head. No dependencies.
-- A small inline `<head>` script sets `html.js` / `motion-ok`.
+| Item | Budget |
+|---|---|
+| HTML | ≤ 30 KB raw |
+| CSS | ≤ 25 KB raw |
+| Fonts | ≤ 125 KB (two woff2) |
+| `three.module.min.js` | ≈ 171 KB |
+| Addons at load (OrbitControls, RoomEnvironment, BufferGeometryUtils, two blur shaders) | ≤ 25 KB |
+| App modules | ≤ 30 KB |
+| `model.json` | ≤ 8 KB |
+| Poster | ≤ 110 KB |
+| **Total** | **≤ 520 KB** |
 
-**LCP:**
+Line-drawing modules (≈ 8 KB gzip) load lazily.
 
-- The frontispiece crop F as webp: 1500w ≤ 250 KB, 800w ≤ 90 KB, preloaded with `fetchpriority="high"`.
-- Target LCP < 2.0s on desktop and < 2.5s on Lighthouse mobile (slow 4G).
+**Use** `<link rel="modulepreload">` for three, OrbitControls, the viewer entry and `model.js`. Preload `model.json` and Bodoni.
 
-**Fonts:**
+**Timing** (mid laptop: 4-core CPU, integrated GPU, 1440×900 at DPR 2, Chrome, Lighthouse desktop throttling):
 
-- Two Latin-subset variable woff2 files, ≤ 220 KB total.
-- Preload Bodoni Moda only, with `font-display: swap` and the metric-matched fallbacks from §5.
+- Poster LCP < 1.5 s.
+- **First canvas frame (`viewer:first-frame`) < 2.5 s.**
+- TBT < 150 ms. Shader compile goes through `compileAsync`. Geometry build ≤ 60 ms. PMREM ≤ 80 ms.
 - CLS < 0.02.
 
-**Images:**
+**Frame:**
 
-- `width`/`height` on every `<img>`.
-- Everything below the fold uses `loading="lazy"` and `decoding="async"`.
-- Plates use `srcset` 800w/1500w; nothing larger than 1500w ever loads.
-- The full-resolution files for the loupe load only when the viewer opens.
-- The initial transfer before scrolling is ≤ 600 KB.
+- ≥ 55 fps median while orbiting at DPR 2.
+- Draw calls ≤ 40 in model view (cut adds ≤ 8).
+- Triangles ≤ 25k.
+- Textures: one 256² grain, one 512² contact target, one 2048² shadow map.
+- GPU memory ≤ 80 MB.
 
-**Rendering:**
+**Pixel ratio:** `dprCap = 2`. Start at 1.5 with a 1024² shadow map when any of these hold: `(pointer: coarse)`, `navigator.hardwareConcurrency <= 4`, or `navigator.deviceMemory <= 4`.
 
-- Use `content-visibility: auto` with `contain-intrinsic-size` on `#details` and `#look-closer`.
-- Animate only `clip-path`, `transform` (SVG groups and the blade line), `stroke-dashoffset` and the `--r` custom property. Never animate layout on photos.
-- No scroll listeners. Everything is `IntersectionObserver`, plus pointer events inside the viewer only.
+**Adaptive ladder:**
+
+- While in motion, keep the median of the last 45 frame times.
+- If it is > 22 ms, step down once per ≥ 2 s: DPR 2 → 1.5, then shadow map 2048 → 1024, then DPR 1.5 → 1.25, then 1.0.
+- Never step back up in the session.
+
+**Idle and off-screen:**
+
+- No rAF when static (stops ≤ 300 ms after the last change).
+- None when the stage is not intersecting.
+- None when `document.hidden`.
+- No CSS animations run except the one-shot UI transitions.
+- Shadow maps and contact shadows re-render only on lamp, level or cut changes (§7.6).
+- Camera-only frames reuse the shadow map unless the camera azimuth moved the lamp.
 
 **Targets:**
 
-- Lighthouse Performance ≥ 95 desktop and ≥ 90 mobile.
-- TBT < 100ms.
-- Supported browsers: current Chrome, Edge, Firefox and Safari (including iOS).
-- `@property` and CSS masks fall back to the final static state, with the circle open.
+- Lighthouse Performance ≥ 90 desktop and ≥ 80 mobile.
+- Supported browsers: current Chrome, Edge, Firefox and Safari (including iOS 16.4+, for import maps). Anything else gets the fallback (§11).
 
 ---
 
-## 13. Do not
+## 15. Files and build
 
-1. Do not name or imply a maker, architect, school, studio, client, award, place, site, date, program, scale or dimension. No years, units or 1:n ratios anywhere in visible copy.
-2. Do not give rooms uses (house, home, living room, kitchen, bedroom, gallery…). Use "room", "volume", "level", "terrace", "stair", "slab", "wall plane".
-3. Do not state an angle for the model, such as "38°" or "about 40 degrees". θ is a design constant derived from the photo frame and appears in no visible copy as a number.
-4. Do not write "the only curve" (view-01 has a curved card edge), "every wall stops at one height", or "through every window". Do not assert that two photographed elements are the same element unless the sentence is hedged.
-5. Do not imply camera positions, compass orientation, sun direction or a walking sequence around the model.
-6. Do not retouch, grade, sharpen, upscale, relight, tint, blend, mask, fade or put text over a photograph. No Ken Burns, parallax, push-in, scale or translate on photos. No simulated light.
-7. Do not crop Plates 1–4. Only the frontispiece and the labelled details are crops. Do not crop in CSS (`object-fit: cover`).
-8. Do not use `box-shadow`, `text-shadow`, `filter`, `backdrop-filter`, blur, gradients (except the single Data mask), or rounded corners (except true circles).
-9. Do not use tan (`--board`, `--board-deep`, `--edge`) as a fill on Paper. Do not set body text or captions in `--board`. Do not put `--edge` text on Paper.
-10. Do not rotate text, put text on grid B, or use any rotation outside 0 / ±36.87 / ±53.13 degrees. Do not add decorative rotated fields behind content.
-11. Do not use Bodoni Moda below 38px, in all caps, in bold or italic, or for body text. Do not add a third typeface, an icon font or emoji.
-12. Do not scroll-jack, snap, pin beyond the sticky diagram, autoplay, or add a custom cursor, crosshair or coordinate readout.
-13. Do not use praise words ("stunning", "bold", "iconic", "masterful", "visionary", "breathtaking").
-14. Do not hide content when JS or `IntersectionObserver` is missing. Initial clipped states live only under `html.js.motion-ok`.
-15. Do not load the 1500×2000 masters for the loupe before the viewer opens, or any image larger than its rendered need.
-16. Do not use a framework, a smooth-scroll library, an animation library or a CDN font. Self-host everything.
-17. Do not describe the household background in captions. Alt text may note "furniture is visible behind the table", and nothing more.
-18. Do not add an "about the architect" section, a map, a share card that invents context, or analytics that need a consent banner.
+```
+index.html                       importmap, markup, inline head script (html.js), noscript fallback
+assets/css/site.css
+assets/js/site.js                page: running head, IO for sections/steps, panel wiring, live region, fallbacks
+assets/js/viewer/index.js        createViewer(stage) → { setStation, setLevels, setCut, setLamp, setDrawing, reset, on }
+assets/js/viewer/{model,materials,stations,tween,cut,levels,lamp,drawing,contact-shadow,grain,regulating}.js
+assets/model/model.json
+assets/img/grain.png
+assets/img/render/{home-800,home-1600}.webp, step-{1..7}-1200.webp, og.png
+assets/fonts/…                   (as is)
+assets/vendor/three/three.module.min.js + LICENSE
+assets/vendor/three/addons/controls/OrbitControls.js            (present)
+assets/vendor/three/addons/environments/RoomEnvironment.js      (copy)
+assets/vendor/three/addons/utils/BufferGeometryUtils.js         (copy)
+assets/vendor/three/addons/shaders/{Horizontal,Vertical}BlurShader.js  (copy)
+assets/vendor/three/addons/lines/{LineSegments2,LineSegmentsGeometry,LineMaterial}.js  (copy)
+tools/grain.py, tools/render-fallbacks.mjs, tools/encode.py
+favicon.svg                      a dark card square with a circle cut through it
+```
+
+- Copy addons unmodified from `…/scratchpad/vendor/package/examples/jsm/`. They import only from `'three'` and from each other.
+- **Import map** (relative, so it works under the GitHub Pages sub-path):
+
+```html
+<script type="importmap">{ "imports": {
+  "three": "./assets/vendor/three/three.module.min.js",
+  "three/addons/": "./assets/vendor/three/addons/" } }</script>
+<script type="module" src="./assets/js/site.js"></script>
+```
+
+- No URL starts with `/` or `http`, except the canonical and `og:url`, if used.
+- **Debug hooks:** `?debug=1` exposes `window.__viewer` with `frames`, `meshes()`, `textures()`, `state`, `info` (`renderer.info`) and `setStation(id)`. `?render=…` is described in §11. Neither changes the default page.
 
 ---
 
-## 14. Proposal scoring and synthesis notes
+## 16. Do not
 
-The photos were reviewed directly. Crops were cut and inspected. Colours were sampled as medians: cloth `#CCCFCF`–`#D5D4D0`; floor card `#544C40`–`#61574C` (lit) and `#362B1E` (shade); board faces `#8C7254`–`#9A8262` (lit), `#635139`–`#52381F` (shade); lighter slab `#D1B898`; openings `#020100`.
-
-| Proposal | Fidelity to formal language | Visual impact | Coherence | Buildability (static) | Restraint (photos as hero) | Total /50 |
-|---|---|---|---|---|---|---|
-| **Monograph in Board and Card** (winner) | 8 | 7 | 9 | 8 | 9 | **41** |
-| N.T.S. — Not To Scale | 8 | 8 | 7 | 4 | 5 | 32 |
-| Raking Light | 6 | 8 | 7 | 4 | 3 | 28 |
-
-**Monograph in Board and Card (winner):**
-
-- **Strengths:** a posture-based colour logic that is true to the model; an honest, derived angle; photos treated as evidence; rules that can be tested; a buildable scope.
-- **Weaknesses fixed here:**
-  - Its 3:4 frontispiece crop included the tissue box. It is now a 4:3 crop that shows the whole elevation.
-  - The rotated field behind Contents broke its own "no text on grid B" rule, so it is removed.
-  - Captions were placed far from their plates (cols 10–12). They now sit one gutter from the free edge.
-  - The vague collision diagram is now an exact 3-4-5 construction whose leftover spaces really are triangles.
-  - `--note` failed AA on Cloth and is darkened.
-  - Edge-only markers were invisible on cloth and board. They are now a double hairline.
-  - The `animation-timeline` dependency is replaced by IntersectionObserver one-shots.
-
-**N.T.S.:**
-
-- **Strength:** the sharpest reading of the model. An open-topped model seen from above reads almost as a plan.
-- **Weaknesses:**
-  - It measures a ≈38° angle from a perspective photo and generates pixel dimension strings, which edges into the invented precision the fact rule forbids.
-  - Hand-tracing about 60 features with pixel registration is heavy.
-  - The crosshair cursor, redline, title block and page-wide grid B pattern compete with the photos.
-- **Grafted:**
-  - the "reads almost as a plan" observation (essay ¶1, hedged);
-  - overlays authored in native source pixels in an SVG `viewBox` matching the file, with a registration debug view;
-  - the "through the glazing, the tablecloth" motif;
-  - a colophon that explains the site's own conventions.
-
-**Raking Light:**
-
-- **Strength:** "stand or lie" (shared with the winner) and an atmospheric ambition.
-- **Weaknesses:**
-  - The photos show soft, diffuse indoor light, not raking sun, so a simulated sun, computed shadows, soft-light overlays and push-in scaling misrepresent the evidence.
-  - "Exactly one curve" is contradicted by view-01.
-  - The 400vh pinned walk implies camera positions we cannot know.
-  - It has the heaviest build: trigonometric CSS, SVG shadow casting and blur filters.
-- **Grafted:**
-  - the colophon line "Nothing here guesses";
-  - contact-sheet thumbnails linking to the untouched full photographs as the no-JS "plain view";
-  - the program-word lint list;
-  - the warning to keep tan out of large fills so the palette doesn't turn muddy.
+1. Do not show, link, embed, texture-map, trace over or publish any photograph of the model. Do not project photo pixels onto the 3D model. Do not use a photo as a poster, fallback or social image.
+2. Do not name or imply a maker, architect, school, studio, client, award, place, site, date, program, scale or dimension. No years, units, 1:n ratios or "u" values in visible copy or UI.
+3. Do not use compass directions, the sun, time of day or any site orientation. The light is a lamp.
+4. Do not give rooms uses. Use "room", "volume", "level", "terrace", "stair", "deck", "wall plane", "box".
+5. Do not add what was not seen:
+   - no glass or acetate in the openings;
+   - no base or plinth;
+   - no people, trees, cars or scale figures;
+   - no site, terrain or context;
+   - no wear, glue marks or random jitter, except the observed scuffs on the deck.
+6. Do not describe a `low`-confidence element without a hedge. Do not state the 45° as fact.
+7. No post-processing:
+   - no bloom, DOF, SSAO, SSR, vignette, chromatic aberration, fog, lens flare, outline glow or emissive;
+   - no HDR photo environment, only the procedural `RoomEnvironment`;
+   - no ACES or AgX tone mapping.
+8. Do not frame the model:
+   - no canvas background, border, gradient, card or panel behind it;
+   - no CSS `box-shadow`, `text-shadow`, `filter` or `backdrop-filter`;
+   - no rounded corners except true circles (slider thumbs, the Data circle).
+9. Do not hijack scrolling:
+   - no plain-wheel zoom;
+   - no scroll-snap;
+   - no scroll-scrubbed camera;
+   - no pinning other than the sticky stage;
+   - no one-finger orbit on touch outside handling mode.
+10. No endless motion: no perpetual auto-rotate, no idle bobbing or breathing, no rAF while static, off-screen or hidden.
+11. Do not let the camera go under the table, inside the model (`minDistance`), or clip the near plane into geometry at any station.
+12. Do not rotate text or UI, or add decorative rotated fields. Grid B lives only in the plan step's regulating lines.
+13. Typography:
+    - no Bodoni below 38px, in caps, bold or italic;
+    - no third family, icon font or emoji;
+    - no `--board` text below 24px;
+    - no `--edge` text on Paper;
+    - tan is never a fill.
+14. Do not show degrees, percentages or units for the lamp, cut or separation. Use words (`aria-valuetext` and readouts).
+15. No global single-key shortcuts. No gesture without a control. No hover-only information.
+16. No framework, bundler requirement, CDN, analytics, cookie banner, share widget, map, or "about the architect".
+17. Do not ship code that hard-codes θ, the datums or the station targets that the data can supply. The data drives the drawing.

@@ -1,393 +1,337 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Board and Card — A Study Model in Four Views</title>
-  <meta name="description" content="Four photographs of an architectural study model in tan board and dark card, shown as taken and described only by what can be seen.">
-  <meta name="theme-color" content="#F1F1EE">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Board and Card — A Study Model in Four Views">
-  <meta property="og:description" content="Four photographs of an architectural study model in tan board and dark card, shown as taken and described only by what can be seen.">
-  <meta property="og:image" content="assets/img/crops/frontispiece.jpg">
-  <meta property="og:image:width" content="1500">
-  <meta property="og:image:height" content="1125">
-  <meta property="og:image:alt" content="At eye level: a study model in tan board and dark card on a white patterned tablecloth.">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 9 9'%3E%3Crect x='-1' y='-1' width='9' height='9' fill='%23F1F1EE'/%3E%3Cpolygon points='3,0 7,3 4,7 0,4' fill='%233E362C'/%3E%3Crect x='0' y='0' width='7' height='7' fill='none' stroke='%238C7251' stroke-width='.6'/%3E%3C/svg%3E">
-  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/img/crops/frontispiece-800.webp 800w, assets/img/crops/frontispiece.webp 1500w" imagesizes="(min-width: 900px) 56vw, 100vw" fetchpriority="high">
-  <script>
-    (function (d, w) {
-      var h = d.documentElement;
-      h.classList.add('js');
-      if (w.location.protocol !== 'file:') {
-        var l = d.createElement('link');
-        l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous';
-        l.href = 'assets/fonts/bodoni-moda-latin-opsz-normal.woff2';
-        d.head.appendChild(l);
-      }
-      if ('IntersectionObserver' in w && !w.matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('motion-ok');
-      if ('IntersectionObserver' in w && !w.location.hash) h.classList.add('head-off');
-      if (/[?&]debug=markers\b/.test(w.location.search)) h.classList.add('debug-markers');
-    })(document, window);
-  </script>
-  <link rel="stylesheet" href="assets/css/site.css">
-  <script src="assets/js/site.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board and Card — A study model, rebuilt in three dimensions</title>
+<meta name="description" content="An architectural study model in tan board and dark card, rebuilt in three dimensions from four photographs. Turn it, lift its levels apart, cut through it and move the lamp.">
+<meta name="theme-color" content="#F1F1EE">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Board and Card — A study model, rebuilt in three dimensions">
+<meta property="og:description" content="A three-dimensional reconstruction of an architectural study model in tan board and dark card. Proportions approximate.">
+<meta property="og:image" content="assets/img/render/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A rendering of the reconstructed study model: tan board walls and dark card floors on pale paper.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='21' cy='20' r='5.5' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='32' height='32' fill='%233E362C' mask='url(%23m)'/%3E%3Cpath d='M5 9h22M5 9v14M9 27L27 9' stroke='%23E4CBA5' stroke-width='1.6' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/model/model.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>
+  (function (d) {
+    var h = d.documentElement; h.className += ' js';
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) h.className += ' motion-ok';
+    if (/[?&]render=/.test(location.search)) h.className += ' render-mode';
+    window.__viewerFail = function () { if (!/viewer-ready/.test(h.className)) h.className += ' viewer-failed'; };
+    setTimeout(function () { if (!/viewer-ready/.test(h.className) && !/render-mode/.test(h.className)) window.__viewerFail(); }, 8000);
+  })(document);
+</script>
+<script type="importmap">{ "imports": {
+  "three": "./assets/vendor/three/three.module.min.js",
+  "three/addons/": "./assets/vendor/three/addons/" } }</script>
+<link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="assets/vendor/three/addons/controls/OrbitControls.js">
+<link rel="modulepreload" href="assets/js/viewer/index.js">
+<link rel="modulepreload" href="assets/js/viewer/model.js">
+<script type="module" src="./assets/js/site.js"></script>
+<script nomodule>window.__viewerFail && window.__viewerFail();</script>
 </head>
 <body>
-  <a class="skip" href="#plates">Skip to plates</a>
+<a class="skip" href="#handle">Skip to the controls</a>
+<a class="skip" href="#method">Skip past the 3D model</a>
 
-  <header class="head">
+<header class="head" id="top">
+  <div class="head__in">
+    <span class="head__title">Board and Card</span>
+    <span class="head__rule" aria-hidden="true"></span>
+    <span class="head__where"><span id="head-label">The model</span> · <span id="head-folio">01 / 05</span></span>
+  </div>
+</header>
+
+<main>
+  <div id="run">
+    <div class="stage" id="stage">
+      <img class="stage__poster" src="assets/img/render/home-1600.webp"
+           srcset="assets/img/render/home-800.webp 800w, assets/img/render/home-1600.webp 1600w"
+           sizes="(min-width: 900px) 58vw, 100vw" width="1600" height="1000" fetchpriority="high" decoding="async"
+           alt="Three-dimensional reconstruction of an architectural study model in tan board and dark card, standing on the page.">
+      <div class="viewer" id="viewer" tabindex="0" role="group" aria-roledescription="3D viewer" aria-label="Model viewer" aria-describedby="viewer-help">
+        <canvas id="canvas" role="img" aria-label="Three-dimensional reconstruction of an architectural study model in tan board and dark card, standing on the page." aria-describedby="model-desc"></canvas>
+      </div>
+      <div class="stage__levels" aria-hidden="true"></div>
+      <p class="stage__station label" aria-hidden="true">View · <span id="station-name">Overview</span></p>
+      <div class="stage__tools" role="group" aria-label="Viewer tools">
+        <button type="button" class="tool" data-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" class="tool" data-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" class="tool tool--handle" id="handle-toggle" aria-pressed="false">Turn the model</button>
+      </div>
+      <p class="stage__caption">Reconstruction · proportions approximate</p>
+    </div>
+
+    <div class="run__flow">
+      <section id="model" class="hero step" data-step="home" data-label="The model" data-folio="01" aria-labelledby="h-model">
+        <div class="grid">
+          <div class="hero__text panel-text">
+            <h1 id="h-model">Board and Card</h1>
+            <p class="hero__sub">A study model, rebuilt in three dimensions</p>
+            <p class="label hero__how"><span class="fine-only">Drag to turn it · </span>Scroll to go round it</p>
+            <p class="caption">A reconstruction from four photographs. Proportions are approximate, and the photographs are not shown.</p>
+            <details class="describe">
+              <summary>Describe the model in words</summary>
+              <p id="model-desc">A study model made of tan board walls and dark card floors, with no roof and no base. A long bar of rooms runs across the front; over one end lies a deck of paler board. A large rectangular room is turned against the bar and held above the table at one corner; a stair of scored card runs along its outer wall between a landing and a lower floor. Behind the bar, a long wall on the turned grid ends in a sharp point, and two tall folded wall planes hold a low terrace with a circle cut through its floor. It reads as roughly three levels. This is a reconstruction from photographs; its proportions are approximate.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="around" class="story" data-label="Around the model" data-folio="02" aria-labelledby="h-around">
+        <article class="step" data-step="s1" data-name="Over the deck">
+          <div class="grid"><div class="step__text panel-text">
+            <h2 id="h-around">Around the model</h2>
+            <p class="lead">Seven stops around the model. Four are close to where the photographs were taken; the others flatten it, lift it apart, and look through it.</p>
+            <p class="numeral" aria-hidden="true">1</p>
+            <h3>Over the deck</h3>
+            <p>The model has no roof, so from above the pale top edges of its walls draw the rooms almost as a plan would. A long bar of rooms runs across the front. Over its right-hand end lies a deck of paler board, which appears to run out past the level beneath it.</p>
+          </div></div>
+        </article>
+        <article class="step" data-step="s2" data-name="Over the stair">
+          <div class="grid"><div class="step__text panel-text">
+            <p class="numeral" aria-hidden="true">2</p>
+            <h3>Over the stair</h3>
+            <p>From the other side, a long wall carries a band of openings divided by thin mullions. A large rectangular room is turned against the bar. Along its outer wall, a stair of scored dark card runs between a landing at the room’s corner and a lower floor; beside the landing stands a small walled triangle.</p>
+          </div></div>
+        </article>
+        <article class="step" data-step="s3" data-name="Over the terrace">
+          <div class="grid"><div class="step__text panel-text">
+            <p class="numeral" aria-hidden="true">3</p>
+            <h3>Over the terrace</h3>
+            <p>From here the two directions are easiest to see. The large room, and a long wall that ends in a sharp point, follow one grid; the bar follows another, turned against it. Where they meet they leave triangular spaces that no room fills. Two tall wall planes fold away from the end of the bar and hold a low terrace between them.</p>
+          </div></div>
+        </article>
+        <article class="step" data-step="s4" data-name="At the table">
+          <div class="grid"><div class="step__text panel-text">
+            <p class="numeral" aria-hidden="true">4</p>
+            <h3>At the table</h3>
+            <p>At table height, the upper box is held out past the level beneath it, with only the table under its end. A high slot is cut into its long wall, and a lower opening appears to follow a fold in the wall. Under the pale deck, a recessed level opens to the back through a row of three high lights over two framed openings.</p>
+          </div></div>
+        </article>
+        <article class="step" data-step="plan" data-name="Plan">
+          <div class="grid"><div class="step__text panel-text">
+            <p class="numeral" aria-hidden="true">5</p>
+            <h3>Plan</h3>
+            <p>Cut through and drawn in line, the model becomes a plan, and the two grids show. Hairlines extend its walls: gray for the grid of the bar, tan for the turned grid. In this reconstruction the turned grid is set at forty-five degrees to the first; the photographs suggest it, but cannot fix it.</p>
+          </div></div>
+        </article>
+        <article class="step" data-step="levels" data-name="Three levels">
+          <div class="grid"><div class="step__text panel-text">
+            <p class="numeral" aria-hidden="true">6</p>
+            <h3>Three levels</h3>
+            <p>Lifted apart at its floors, it reads as roughly three levels: a lower level close to the table, a middle level shared by the bar and the large room, and the pale deck on top. Some walls rise through all three. Parts of the middle level are held above the table with nothing beneath them.</p>
+          </div></div>
+        </article>
+        <article class="step" data-step="circle" data-name="A round hole">
+          <div class="grid"><div class="step__text panel-text">
+            <p class="numeral" aria-hidden="true">7</p>
+            <h3>A round hole</h3>
+            <p>On the low terrace, a circle is cut clean through the floor. In the model, the tablecloth shows through it; here, the page does, and the lamp lights a disc of paper inside it. Among so many straight cuts, it reads as the most deliberate one.</p>
+          </div></div>
+        </article>
+      </section>
+
+      <section id="handle" class="instrument step" data-step="instrument" data-label="Handle it" data-folio="03" aria-labelledby="h-handle">
+        <div class="grid">
+          <div class="instrument__col">
+            <h2 id="h-handle">Handle it</h2>
+            <p class="lead">Turn it, lift it apart, cut through it and move the lamp. Every control also works from the keyboard.</p>
+            <form class="panel" id="panel" novalidate>
+              <fieldset class="group">
+                <legend class="label">View</legend>
+                <div class="views" id="views">
+                  <button type="button" data-station="overview" aria-pressed="true"><span class="k">0</span> Overview</button>
+                  <button type="button" data-station="view-1" aria-pressed="false"><span class="k">1</span> Over the deck</button>
+                  <button type="button" data-station="view-2" aria-pressed="false"><span class="k">2</span> Over the stair</button>
+                  <button type="button" data-station="view-3" aria-pressed="false"><span class="k">3</span> Over the terrace</button>
+                  <button type="button" data-station="view-4" aria-pressed="false"><span class="k">4</span> At the table</button>
+                  <button type="button" data-station="plan" aria-pressed="false"><span class="k">5</span> Plan</button>
+                  <button type="button" data-station="elevation" aria-pressed="false"><span class="k">6</span> Elevation</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="group">
+                <legend class="label">Levels</legend>
+                <button type="button" class="toggle" id="levels-toggle" aria-pressed="false">Lift the levels</button>
+                <div class="range">
+                  <label for="levels-range">Separation</label>
+                  <input type="range" id="levels-range" min="0" max="100" step="1" value="0" aria-valuetext="Together">
+                </div>
+              </fieldset>
+
+              <fieldset class="group">
+                <legend class="label">Cut</legend>
+                <div class="segments" id="cut-modes">
+                  <button type="button" data-cut="none" aria-pressed="true">None</button>
+                  <button type="button" data-cut="plan" aria-pressed="false">Plan</button>
+                  <button type="button" data-cut="across" aria-pressed="false">Section across</button>
+                  <button type="button" data-cut="turned" aria-pressed="false">Section on the turned grid</button>
+                </div>
+                <div class="range">
+                  <label for="cut-range">Cut position</label>
+                  <input type="range" id="cut-range" min="0" max="100" step="1" value="69" disabled aria-valuetext="No cut">
+                  <div class="ticks" id="cut-ticks" aria-hidden="true"></div>
+                </div>
+              </fieldset>
+
+              <fieldset class="group">
+                <legend class="label">Lamp</legend>
+                <div class="range">
+                  <label for="lamp-dir">Direction</label>
+                  <input type="range" id="lamp-dir" min="-180" max="180" step="1" value="-40" aria-valuetext="From your left">
+                </div>
+                <div class="range">
+                  <label for="lamp-height">Height</label>
+                  <input type="range" id="lamp-height" min="12" max="80" step="1" value="50" aria-valuetext="Middle">
+                </div>
+                <p class="readout" id="lamp-readout">From your left, middle.</p>
+                <p class="caption">A lamp, not daylight: which way the model would face is not known.</p>
+              </fieldset>
+
+              <fieldset class="group">
+                <legend class="label">Drawing</legend>
+                <button type="button" class="toggle" id="drawing-toggle" aria-pressed="false">Line drawing</button>
+                <button type="button" class="toggle" id="guesses-toggle" aria-pressed="false" disabled>Mark the guesses</button>
+                <p class="caption guesses-legend" id="guesses-legend" hidden>Dashed: placed by guess. Solid: seen in the photographs.</p>
+              </fieldset>
+
+              <div class="group group--reset">
+                <button type="button" class="toggle" id="reset">Reset everything</button>
+              </div>
+            </form>
+            <p class="caption help" id="viewer-help">With the model focused: arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, number keys 0 to 6 choose a view, E lifts the levels, D draws it in line, R resets.</p>
+            <p class="failed-note">Your browser could not draw the 3D model. The views above are still renders of the same reconstruction.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section id="method" data-label="How it was rebuilt" data-folio="04" aria-labelledby="h-method">
     <div class="grid">
-      <a class="head__title label" href="#frontispiece">Board and Card</a>
-      <p class="head__now label" aria-live="off"><span class="head__label">Frontispiece</span><span class="head__folio">01 / 07</span></p>
-    </div>
-  </header>
-
-  <main id="main">
-    <section id="frontispiece" data-label="Frontispiece" data-folio="01" aria-labelledby="title">
-      <figure class="frontispiece">
-        <picture>
-          <source type="image/webp" srcset="assets/img/crops/frontispiece-800.webp 800w, assets/img/crops/frontispiece.webp 1500w" sizes="(min-width: 900px) 56vw, 100vw">
-          <img src="assets/img/crops/frontispiece.jpg" srcset="assets/img/crops/frontispiece-800.jpg 800w, assets/img/crops/frontispiece.jpg 1500w" sizes="(min-width: 900px) 56vw, 100vw" width="1500" height="1125" fetchpriority="high" decoding="async" alt="At eye level: the model’s upper box, with punched openings, held out past a glazed level beneath it; at right, a folded wall and a terrace with a circle cut through it.">
-        </picture>
-        <div class="front__title">
-          <h1 id="title">Board and Card</h1>
-          <p class="lead">A study model in four views</p>
-        </div>
-        <figcaption class="label">Frontispiece. Detail, from Plate 4. At eye level.</figcaption>
-      </figure>
-    </section>
-
-    <section id="contents" data-label="List of plates" data-folio="02" aria-labelledby="h-contents">
-      <div class="grid">
-        <div class="sec-head"><span class="label" aria-hidden="true">02</span><h2 id="h-contents">List of plates</h2></div>
-        <ol>
-          <li><a class="row" href="#frontispiece"><figure class="row__grid row__fig"><picture class="row__thumb"><source type="image/webp" srcset="assets/img/crops/frontispiece-800.webp"><img src="assets/img/crops/frontispiece-800.jpg" width="96" height="72" loading="lazy" decoding="async" alt=""></picture><figcaption><span class="row__plate">Frontispiece</span><span class="row__view label">At eye level</span><span class="row__desc">A detail of Plate 4.</span></figcaption></figure></a></li>
-          <li><a class="row" href="#plate-1"><figure class="row__grid row__fig"><picture class="row__thumb"><source type="image/webp" srcset="assets/img/view-01-sm.webp"><img src="assets/img/view-01-sm.jpg" width="96" height="128" loading="lazy" decoding="async" alt=""></picture><figcaption><span class="row__plate">Plate 1</span><span class="row__view label">From above</span><span class="row__desc">A long bar of rooms; at right, a lighter slab runs out past the floor below.</span></figcaption></figure></a></li>
-          <li><a class="row" href="#plate-2"><figure class="row__grid row__fig"><picture class="row__thumb"><source type="image/webp" srcset="assets/img/view-02-sm.webp"><img src="assets/img/view-02-sm.jpg" width="96" height="128" loading="lazy" decoding="async" alt=""></picture><figcaption><span class="row__plate">Plate 2</span><span class="row__view label">From above</span><span class="row__desc">A long glazed wall; a large rectangular room; a stair down to the table.</span></figcaption></figure></a></li>
-          <li><a class="row" href="#plate-3"><figure class="row__grid row__fig"><picture class="row__thumb"><source type="image/webp" srcset="assets/img/view-03-sm.webp"><img src="assets/img/view-03-sm.jpg" width="96" height="128" loading="lazy" decoding="async" alt=""></picture><figcaption><span class="row__plate">Plate 3</span><span class="row__view label">From above</span><span class="row__desc">Volumes turned against each other; a circle cut through the lower terrace.</span></figcaption></figure></a></li>
-          <li><a class="row" href="#plate-4"><figure class="row__grid row__fig"><picture class="row__thumb"><source type="image/webp" srcset="assets/img/view-04-sm.webp"><img src="assets/img/view-04-sm.jpg" width="96" height="128" loading="lazy" decoding="async" alt=""></picture><figcaption><span class="row__plate">Plate 4</span><span class="row__view label">At eye level</span><span class="row__desc">An upper box held out past the glazed level beneath it.</span></figcaption></figure></a></li>
-          <li><a class="row" href="#details"><span class="row__grid"><span class="row__thumb" aria-hidden="true"></span><span class="row__plate">Details</span><span class="row__view label">—</span><span class="row__desc">Six crops from the four plates.</span></span></a></li>
-          <li><a class="row" href="#look-closer"><span class="row__grid"><span class="row__thumb" aria-hidden="true"></span><span class="row__plate">Look closer</span><span class="row__view label">—</span><span class="row__desc">The four photographs under a loupe.</span></span></a></li>
-          <li><a class="row" href="#data"><span class="row__grid"><span class="row__thumb" aria-hidden="true"></span><span class="row__plate">Data</span><span class="row__view label">—</span><span class="row__desc">What is known, and what is not.</span></span></a></li>
-        </ol>
+      <div class="method__text">
+        <h2 id="h-method">How it was rebuilt</h2>
+        <p>The model was rebuilt from four photographs: three from above and one from near table height. Corners that appear in more than one photograph — the ends of the long bar, the corners of the large room, the tip of the long wall, the ends of the stair — fixed where the cameras stood and where the main walls are. The rest was placed by eye, on one of the two grids.</p>
+        <p>Proportions are approximate. Heights may be off by a tenth or so, and the angle between the grids is a choice, not a measurement. The model’s real size is not known, so nothing here has a scale.</p>
+        <p>Some parts no photograph shows clearly: the floor beneath the deck, the lower level inside the bar, some partitions, the floor of the small triangle by the stair. They are drawn as the most plausible guess, and listed below.</p>
+        <p>Four of the views — Over the deck, Over the stair, Over the terrace, At the table — are set close to where the photographs were taken from. The photographs themselves are not reproduced.</p>
       </div>
-    </section>
-
-    <section id="two-grids" data-label="Two grids" data-folio="03" aria-labelledby="h-grids">
-      <div class="grid essay">
-        <div class="sec-head"><span class="label" aria-hidden="true">03</span><h2 id="h-grids">Two grids</h2></div>
-        <div class="diagram-col">
-          <figure class="diagram">
-          <svg viewBox="-2 -2 11 11" role="img" aria-labelledby="dg-desc">
-            <path class="dg-grid" d="M-2 -2V9 M-2 -2H9 M-1 -2V9 M-2 -1H9 M0 -2V9 M-2 0H9 M1 -2V9 M-2 1H9 M2 -2V9 M-2 2H9 M3 -2V9 M-2 3H9 M4 -2V9 M-2 4H9 M5 -2V9 M-2 5H9 M6 -2V9 M-2 6H9 M7 -2V9 M-2 7H9 M8 -2V9 M-2 8H9 M9 -2V9 M-2 9H9"/>
-            <g transform="translate(3.5 3.5)"><g class="rot"><g transform="translate(-3.5 -3.5)">
-              <path class="dg-grid" d="M-8 -8V15 M-8 -8H15 M-7 -8V15 M-8 -7H15 M-6 -8V15 M-8 -6H15 M-5 -8V15 M-8 -5H15 M-4 -8V15 M-8 -4H15 M-3 -8V15 M-8 -3H15 M-2 -8V15 M-8 -2H15 M-1 -8V15 M-8 -1H15 M0 -8V15 M-8 0H15 M1 -8V15 M-8 1H15 M2 -8V15 M-8 2H15 M3 -8V15 M-8 3H15 M4 -8V15 M-8 4H15 M5 -8V15 M-8 5H15 M6 -8V15 M-8 6H15 M7 -8V15 M-8 7H15 M8 -8V15 M-8 8H15 M9 -8V15 M-8 9H15 M10 -8V15 M-8 10H15 M11 -8V15 M-8 11H15 M12 -8V15 M-8 12H15 M13 -8V15 M-8 13H15 M14 -8V15 M-8 14H15 M15 -8V15 M-8 15H15"/>
-              <rect class="dg-floor" x="1" y="1" width="5" height="5"/>
-            </g></g></g>
-            <rect class="dg-room" x="0" y="0" width="7" height="7"/>
-            <polygon class="dg-tri" style="--i:0" points="0,0 3,0 0,4" pathLength="1"/>
-            <polygon class="dg-tri" style="--i:1" points="3,0 7,0 7,3" pathLength="1"/>
-            <polygon class="dg-tri" style="--i:2" points="7,3 7,7 4,7" pathLength="1"/>
-            <polygon class="dg-tri" style="--i:3" points="4,7 0,7 0,4" pathLength="1"/>
-            <circle class="dg-dot" cx="-2" cy="0" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="-2" cy="5" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="-1" cy="2" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="-1" cy="7" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="0" cy="-1" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="0" cy="4" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="0" cy="9" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="1" cy="1" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="1" cy="6" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="2" cy="-2" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="2" cy="3" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="2" cy="8" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="3" cy="0" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="3" cy="5" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="4" cy="2" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="4" cy="7" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="5" cy="-1" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="5" cy="4" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="5" cy="9" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="6" cy="1" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="6" cy="6" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="7" cy="-2" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="7" cy="3" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="7" cy="8" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="8" cy="0" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="8" cy="5" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="9" cy="2" r="0.12" pathLength="1"/>
-            <circle class="dg-dot" cx="9" cy="7" r="0.12" pathLength="1"/>
-          </svg>
-            <p id="dg-desc" class="vh">Two square grids. A second grid is turned against the first until one point in five coincides. A square room on the turned grid sits inside a square room on the first; the four leftover corners are triangles.</p>
-            <figcaption>Diagram of the idea, not a plan of the model.</figcaption>
-          </figure>
-        </div>
-        <p class="body p1" data-step="2">Seen from above, the model has no roof. The pale top edges of its walls draw the rooms almost as a plan would (Plates 1–3). Two orthogonal systems appear to be at work, turned against each other, and neither gives way. Where they cross, the leftover spaces are triangles (Plate 3).</p>
-        <figure class="d7">
-          <picture>
-            <source type="image/webp" srcset="assets/img/crops/d-meet-sm.webp 210w, assets/img/crops/d-meet.webp 420w" sizes="(max-width: 599px) calc(100vw - 40px), 420px">
-            <img src="assets/img/crops/d-meet.jpg" srcset="assets/img/crops/d-meet-sm.jpg 210w, assets/img/crops/d-meet.jpg 420w" sizes="(max-width: 599px) calc(100vw - 40px), 420px" width="420" height="360" loading="lazy" decoding="async" alt="Close view from above of tan walls set on two different directions running into each other, leaving narrow triangular spaces with dark card floors between them.">
-          </picture>
-          <figcaption>Detail, from Plate 3. Where the grids meet: walls on two directions run into each other and leave sharp triangular spaces.</figcaption>
-        </figure>
-        <p class="body p2" data-step="3">Two materials do two jobs. Tan board stands up as walls, and its cut edges show as a paler line. Dark card lies flat as floors. Openings are cut straight through the board: punched windows, one of which follows a folded corner (Plate 4), and long walls of glazing divided by thin mullions (Plates 2 and 3). Through the glazing, the tablecloth.</p>
-        <p class="body p3" data-step="3">Some parts are held from one side. The upper box projects past the glazed level beneath it (Plate 4), and a lighter slab runs out over the floor below (Plate 1). A stair leaves the model and lands on the table itself; there is no base (Plate 2). At the lower terrace a circle is cut through the floor, and the cloth shows through it (Plates 3 and 4). It reads as the most deliberate cut in the model: a round hole among straight lines.</p>
-        <div class="tail" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <section id="plates" data-label="Plates" data-folio="04" aria-labelledby="h-plates">
-      <div class="grid plates-head">
-        <div class="sec-head"><span class="label" aria-hidden="true">04</span><h2 id="h-plates">Plates</h2></div>
-        <p class="lead">Four photographs, shown whole and as taken. Letters beside each plate point to what it shows.</p>
-      </div>
-      
-      <figure class="plate plate--r" id="plate-1" data-label="Plate 1" data-folio="04">
-        <div class="plate__media">
-          <picture><source type="image/webp" srcset="assets/img/view-01-sm.webp 800w, assets/img/view-01.webp 1500w" sizes="(min-width: 900px) 62vw, 100vw"><img src="assets/img/view-01.jpg" srcset="assets/img/view-01-sm.jpg 800w, assets/img/view-01.jpg 1500w" sizes="(min-width: 900px) 62vw, 100vw" width="1500" height="2000" loading="lazy" decoding="async" alt="High view from above of a model made of tan board walls and dark gray card floors, standing on a white patterned tablecloth. A long bar of rooms runs across the middle; at right, a lighter slab projects past the floor beneath it; at the back, walls close to a triangular point."></picture>
-          <svg class="marks" viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><g class="mk" data-k="a"><circle class="mk-o" cx="1130" cy="880" r="170" pathLength="1"/><circle class="mk-i" cx="1130" cy="880" r="167.7" data-r="170" pathLength="1"/></g><g class="mk" data-k="b"><circle class="mk-o" cx="985" cy="300" r="105" pathLength="1"/><circle class="mk-i" cx="985" cy="300" r="102.7" data-r="105" pathLength="1"/></g><g class="mk" data-k="c"><circle class="mk-o" cx="330" cy="760" r="120" pathLength="1"/><circle class="mk-i" cx="330" cy="760" r="117.7" data-r="120" pathLength="1"/></g><g class="mk" data-k="d"><circle class="mk-o" cx="745" cy="1180" r="70" pathLength="1"/><circle class="mk-i" cx="745" cy="1180" r="67.7" data-r="70" pathLength="1"/></g><g class="mk" data-k="e"><circle class="mk-o" cx="1060" cy="740" r="90" pathLength="1"/><circle class="mk-i" cx="1060" cy="740" r="87.7" data-r="90" pathLength="1"/></g></svg>
-          <svg class="blade" viewBox="0 0 3 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="-3" y1="-4" x2="6" y2="8"/></svg>
-        </div>
-        <figcaption>
-          <h3><span class="numeral" aria-hidden="true">1</span><span class="label">Plate 1 · From above</span></h3>
-          <ol class="key" aria-label="Letters on Plate 1">
-              <li data-k="a"><button type="button" data-k="a" aria-pressed="false" aria-describedby="k1a"><span class="vh">Mark </span><span class="ltr">a</span></button><span id="k1a">Lighter slab, projecting past the level below</span></li>
-              <li data-k="b"><button type="button" data-k="b" aria-pressed="false" aria-describedby="k1b"><span class="vh">Mark </span><span class="ltr">b</span></button><span id="k1b">Triangular point at the back</span></li>
-              <li data-k="c"><button type="button" data-k="c" aria-pressed="false" aria-describedby="k1c"><span class="vh">Mark </span><span class="ltr">c</span></button><span id="k1c">Dark gray card floors</span></li>
-              <li data-k="d"><button type="button" data-k="d" aria-pressed="false" aria-describedby="k1d"><span class="vh">Mark </span><span class="ltr">d</span></button><span id="k1d">Two slot openings in the end wall</span></li>
-              <li data-k="e"><button type="button" data-k="e" aria-pressed="false" aria-describedby="k1e"><span class="vh">Mark </span><span class="ltr">e</span></button><span id="k1e">A dark triangular opening where the floor appears cut away</span></li>
-          </ol>
-          <p class="caption">Plate 1. From above. A long bar of rooms with dark gray floors. At right, a lighter slab runs out past the floor beneath it; at the back, walls close to a triangular point.</p>
-        </figcaption>
-      </figure>
-      <figure class="plate plate--l" id="plate-2" data-label="Plate 2" data-folio="04">
-        <div class="plate__media">
-          <picture><source type="image/webp" srcset="assets/img/view-02-sm.webp 800w, assets/img/view-02.webp 1500w" sizes="(min-width: 900px) 62vw, 100vw"><img src="assets/img/view-02.jpg" srcset="assets/img/view-02-sm.jpg 800w, assets/img/view-02.jpg 1500w" sizes="(min-width: 900px) 62vw, 100vw" width="1500" height="2000" loading="lazy" decoding="async" alt="View from above. At top, a long wall glazed with thin mullions, the tablecloth visible through it; at right, a large rectangular room; at bottom right, a stair descends to the table; at left, a sharp triangular wall plane."></picture>
-          <svg class="marks" viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><g class="mk" data-k="a"><circle class="mk-o" cx="560" cy="380" r="150" pathLength="1"/><circle class="mk-i" cx="560" cy="380" r="147.7" data-r="150" pathLength="1"/></g><g class="mk" data-k="b"><circle class="mk-o" cx="1130" cy="820" r="170" pathLength="1"/><circle class="mk-i" cx="1130" cy="820" r="167.7" data-r="170" pathLength="1"/></g><g class="mk" data-k="c"><circle class="mk-o" cx="930" cy="1220" r="120" pathLength="1"/><circle class="mk-i" cx="930" cy="1220" r="117.7" data-r="120" pathLength="1"/></g><g class="mk" data-k="d"><circle class="mk-o" cx="180" cy="860" r="130" pathLength="1"/><circle class="mk-i" cx="180" cy="860" r="127.7" data-r="130" pathLength="1"/></g><g class="mk" data-k="e"><circle class="mk-o" cx="360" cy="990" r="60" pathLength="1"/><circle class="mk-i" cx="360" cy="990" r="57.7" data-r="60" pathLength="1"/></g></svg>
-          <svg class="blade" viewBox="0 0 3 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="-3" y1="-4" x2="6" y2="8"/></svg>
-        </div>
-        <figcaption>
-          <h3><span class="numeral" aria-hidden="true">2</span><span class="label">Plate 2 · From above</span></h3>
-          <ol class="key" aria-label="Letters on Plate 2">
-              <li data-k="a"><button type="button" data-k="a" aria-pressed="false" aria-describedby="k2a"><span class="vh">Mark </span><span class="ltr">a</span></button><span id="k2a">Long glazed wall, with the cloth seen through it</span></li>
-              <li data-k="b"><button type="button" data-k="b" aria-pressed="false" aria-describedby="k2b"><span class="vh">Mark </span><span class="ltr">b</span></button><span id="k2b">Large rectangular room</span></li>
-              <li data-k="c"><button type="button" data-k="c" aria-pressed="false" aria-describedby="k2c"><span class="vh">Mark </span><span class="ltr">c</span></button><span id="k2c">Stair landing on the table</span></li>
-              <li data-k="d"><button type="button" data-k="d" aria-pressed="false" aria-describedby="k2d"><span class="vh">Mark </span><span class="ltr">d</span></button><span id="k2d">Sharp triangular wall plane</span></li>
-              <li data-k="e"><button type="button" data-k="e" aria-pressed="false" aria-describedby="k2e"><span class="vh">Mark </span><span class="ltr">e</span></button><span id="k2e">Two slot openings in a folded wall</span></li>
-          </ol>
-          <p class="caption">Plate 2. From above. A long wall glazed with thin mullions; through it, the tablecloth. At right, a large rectangular room. At bottom right, a stair descends and lands on the table.</p>
-        </figcaption>
-      </figure>
-      <figure class="plate plate--r" id="plate-3" data-label="Plate 3" data-folio="04">
-        <div class="plate__media">
-          <picture><source type="image/webp" srcset="assets/img/view-03-sm.webp 800w, assets/img/view-03.webp 1500w" sizes="(min-width: 900px) 62vw, 100vw"><img src="assets/img/view-03.jpg" srcset="assets/img/view-03-sm.jpg 800w, assets/img/view-03.jpg 1500w" sizes="(min-width: 900px) 62vw, 100vw" width="1500" height="2000" loading="lazy" decoding="async" alt="View from above. Volumes turned against one another at sharp angles. At left, a tall wall with a grid of glazing; at right, a stair projects outward; at bottom, a lower terrace with a circle cut through its floor, the tablecloth showing through."></picture>
-          <svg class="marks" viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><g class="mk" data-k="a"><circle class="mk-o" cx="530" cy="1415" r="90" pathLength="1"/><circle class="mk-i" cx="530" cy="1415" r="87.7" data-r="90" pathLength="1"/></g><g class="mk" data-k="b"><circle class="mk-o" cx="380" cy="700" r="170" pathLength="1"/><circle class="mk-i" cx="380" cy="700" r="167.7" data-r="170" pathLength="1"/></g><g class="mk" data-k="c"><circle class="mk-o" cx="1270" cy="720" r="140" pathLength="1"/><circle class="mk-i" cx="1270" cy="720" r="137.7" data-r="140" pathLength="1"/></g><g class="mk" data-k="d"><circle class="mk-o" cx="970" cy="720" r="120" pathLength="1"/><circle class="mk-i" cx="970" cy="720" r="117.7" data-r="120" pathLength="1"/></g><g class="mk" data-k="e"><circle class="mk-o" cx="990" cy="420" r="160" pathLength="1"/><circle class="mk-i" cx="990" cy="420" r="157.7" data-r="160" pathLength="1"/></g></svg>
-          <svg class="blade" viewBox="0 0 3 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="-3" y1="-4" x2="6" y2="8"/></svg>
-        </div>
-        <figcaption>
-          <h3><span class="numeral" aria-hidden="true">3</span><span class="label">Plate 3 · From above</span></h3>
-          <ol class="key" aria-label="Letters on Plate 3">
-              <li data-k="a"><button type="button" data-k="a" aria-pressed="false" aria-describedby="k3a"><span class="vh">Mark </span><span class="ltr">a</span></button><span id="k3a">Circle cut through the lower terrace</span></li>
-              <li data-k="b"><button type="button" data-k="b" aria-pressed="false" aria-describedby="k3b"><span class="vh">Mark </span><span class="ltr">b</span></button><span id="k3b">Tall wall with a grid of glazing</span></li>
-              <li data-k="c"><button type="button" data-k="c" aria-pressed="false" aria-describedby="k3c"><span class="vh">Mark </span><span class="ltr">c</span></button><span id="k3c">Stair projecting outward</span></li>
-              <li data-k="d"><button type="button" data-k="d" aria-pressed="false" aria-describedby="k3d"><span class="vh">Mark </span><span class="ltr">d</span></button><span id="k3d">Triangular spaces where the directions meet</span></li>
-              <li data-k="e"><button type="button" data-k="e" aria-pressed="false" aria-describedby="k3e"><span class="vh">Mark </span><span class="ltr">e</span></button><span id="k3e">Large rectangular room</span></li>
-          </ol>
-          <p class="caption">Plate 3. From above. Volumes turned against each other. A circle is cut through the lower terrace; the tablecloth shows through it.</p>
-        </figcaption>
-      </figure>
-      <figure class="plate plate--l" id="plate-4" data-label="Plate 4" data-folio="04">
-        <div class="plate__media">
-          <picture><source type="image/webp" srcset="assets/img/view-04-sm.webp 800w, assets/img/view-04.webp 1500w" sizes="(min-width: 900px) 62vw, 100vw"><img src="assets/img/view-04.jpg" srcset="assets/img/view-04-sm.jpg 800w, assets/img/view-04.jpg 1500w" sizes="(min-width: 900px) 62vw, 100vw" width="1500" height="2000" loading="lazy" decoding="async" alt="Low, eye-level view. An upper box with punched horizontal openings, one following a folded corner, is held out past the levels below it; beneath it, a recessed level glazed with mullions and transoms, then a lower floor plate. At right, a folded wall plane and a terrace with a circle cut through it. Furniture is visible behind the table."></picture>
-          <svg class="marks" viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><g class="mk" data-k="a"><circle class="mk-o" cx="230" cy="850" r="80" pathLength="1"/><circle class="mk-i" cx="230" cy="850" r="77.7" data-r="80" pathLength="1"/></g><g class="mk" data-k="b"><circle class="mk-o" cx="315" cy="760" r="110" pathLength="1"/><circle class="mk-i" cx="315" cy="760" r="107.7" data-r="110" pathLength="1"/></g><g class="mk" data-k="c"><circle class="mk-o" cx="750" cy="700" r="170" pathLength="1"/><circle class="mk-i" cx="750" cy="700" r="167.7" data-r="170" pathLength="1"/></g><g class="mk" data-k="d"><circle class="mk-o" cx="720" cy="1010" r="120" pathLength="1"/><circle class="mk-i" cx="720" cy="1010" r="117.7" data-r="120" pathLength="1"/></g><g class="mk" data-k="e"><circle class="mk-o" cx="1310" cy="885" r="80" pathLength="1"/><circle class="mk-i" cx="1310" cy="885" r="77.7" data-r="80" pathLength="1"/></g></svg>
-          <svg class="blade" viewBox="0 0 3 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="-3" y1="-4" x2="6" y2="8"/></svg>
-        </div>
-        <figcaption>
-          <h3><span class="numeral" aria-hidden="true">4</span><span class="label">Plate 4 · At eye level</span></h3>
-          <ol class="key" aria-label="Letters on Plate 4">
-              <li data-k="a"><button type="button" data-k="a" aria-pressed="false" aria-describedby="k4a"><span class="vh">Mark </span><span class="ltr">a</span></button><span id="k4a">Underside of the upper box, held out</span></li>
-              <li data-k="b"><button type="button" data-k="b" aria-pressed="false" aria-describedby="k4b"><span class="vh">Mark </span><span class="ltr">b</span></button><span id="k4b">Punched opening that follows a folded corner</span></li>
-              <li data-k="c"><button type="button" data-k="c" aria-pressed="false" aria-describedby="k4c"><span class="vh">Mark </span><span class="ltr">c</span></button><span id="k4c">Recessed glazed level</span></li>
-              <li data-k="d"><button type="button" data-k="d" aria-pressed="false" aria-describedby="k4d"><span class="vh">Mark </span><span class="ltr">d</span></button><span id="k4d">Lower floor plate</span></li>
-              <li data-k="e"><button type="button" data-k="e" aria-pressed="false" aria-describedby="k4e"><span class="vh">Mark </span><span class="ltr">e</span></button><span id="k4e">Terrace with a circle cut through it</span></li>
-          </ol>
-          <p class="caption">Plate 4. At eye level. An upper box is held out past the level beneath it. Below, a recessed level glazed with mullions and transoms; at right, a folded wall and the circle-cut terrace, seen at a low angle.</p>
-        </figcaption>
-      </figure>
-    </section>
-
-    <section id="details" data-label="Details" data-folio="05" aria-labelledby="h-details">
-      <div class="grid plates-head">
-        <div class="sec-head"><span class="label" aria-hidden="true">05</span><h2 id="h-details">Details</h2></div>
-        <p class="lead">Six crops, each shown no larger than the photograph allows.</p>
-      </div>
-      <div class="grid details">
-        <figure class="detail" style="--w:500px">
-          <picture>
-            <source type="image/webp" srcset="assets/img/crops/d-circle-sm.webp 250w, assets/img/crops/d-circle.webp 500w" sizes="(max-width: 599px) calc(100vw - 40px), 500px">
-            <img src="assets/img/crops/d-circle.jpg" srcset="assets/img/crops/d-circle-sm.jpg 250w, assets/img/crops/d-circle.jpg 500w" sizes="(max-width: 599px) calc(100vw - 40px), 500px" width="500" height="500" loading="lazy" decoding="async" alt="Close view of a dark card floor with a clean round hole cut through it; the white patterned cloth shows through the hole. A low tan wall with a notch runs along its front edge.">
-          </picture>
-          <figcaption>
-            <span class="loc">
-              <picture><source type="image/webp" srcset="assets/img/view-03-sm.webp"><img src="assets/img/view-03-sm.jpg" width="64" height="85" loading="lazy" decoding="async" alt="Plate 3, with the area of this detail outlined"></picture>
-              <svg viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><rect class="o" x="400" y="1150" width="500" height="500"/><rect class="i" x="423.4" y="1173.4" width="453.1" height="453.1"/></svg>
-            </span>
-            <span>
-              <h3><span class="dn">D1</span>The circle</h3>
-              <p>Detail, from Plate 3. A round hole cut cleanly through the dark card of the lower terrace; the cloth’s pattern shows through it.</p>
-            </span>
-          </figcaption>
-        </figure>
-        <figure class="detail" style="--w:600px">
-          <picture>
-            <source type="image/webp" srcset="assets/img/crops/d-corner-window-sm.webp 300w, assets/img/crops/d-corner-window.webp 600w" sizes="(max-width: 599px) calc(100vw - 40px), 600px">
-            <img src="assets/img/crops/d-corner-window.jpg" srcset="assets/img/crops/d-corner-window-sm.jpg 300w, assets/img/crops/d-corner-window.jpg 600w" sizes="(max-width: 599px) calc(100vw - 40px), 600px" width="600" height="500" loading="lazy" decoding="async" alt="Close view of a tan board wall that bends at a corner; a long horizontal opening is cut through it and turns with the fold, dark inside.">
-          </picture>
-          <figcaption>
-            <span class="loc">
-              <picture><source type="image/webp" srcset="assets/img/view-04-sm.webp"><img src="assets/img/view-04-sm.jpg" width="64" height="85" loading="lazy" decoding="async" alt="Plate 4, with the area of this detail outlined"></picture>
-              <svg viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><rect class="o" x="100" y="450" width="600" height="500"/><rect class="i" x="123.4" y="473.4" width="553.1" height="453.1"/></svg>
-            </span>
-            <span>
-              <h3><span class="dn">D2</span>The window that follows the corner</h3>
-              <p>Detail, from Plate 4. The end wall of the upper box folds, and a punched opening follows the fold.</p>
-            </span>
-          </figcaption>
-        </figure>
-        <figure class="detail" style="--w:500px">
-          <picture>
-            <source type="image/webp" srcset="assets/img/crops/d-stair-sm.webp 250w, assets/img/crops/d-stair.webp 500w" sizes="(max-width: 599px) calc(100vw - 40px), 500px">
-            <img src="assets/img/crops/d-stair.jpg" srcset="assets/img/crops/d-stair-sm.jpg 250w, assets/img/crops/d-stair.jpg 500w" sizes="(max-width: 599px) calc(100vw - 40px), 500px" width="500" height="500" loading="lazy" decoding="async" alt="Close view of a stair made of dark card with fine scored lines for treads, running down beside a tan wall and ending on the white cloth.">
-          </picture>
-          <figcaption>
-            <span class="loc">
-              <picture><source type="image/webp" srcset="assets/img/view-02-sm.webp"><img src="assets/img/view-02-sm.jpg" width="64" height="85" loading="lazy" decoding="async" alt="Plate 2, with the area of this detail outlined"></picture>
-              <svg viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><rect class="o" x="700" y="950" width="500" height="500"/><rect class="i" x="723.4" y="973.4" width="453.1" height="453.1"/></svg>
-            </span>
-            <span>
-              <h3><span class="dn">D3</span>The stair</h3>
-              <p>Detail, from Plate 2. Treads scored into dark card, beside a tan wall; the last landing rests on the cloth.</p>
-            </span>
-          </figcaption>
-        </figure>
-        <figure class="detail" style="--w:550px">
-          <picture>
-            <source type="image/webp" srcset="assets/img/crops/d-glazing-sm.webp 275w, assets/img/crops/d-glazing.webp 550w" sizes="(max-width: 599px) calc(100vw - 40px), 550px">
-            <img src="assets/img/crops/d-glazing.jpg" srcset="assets/img/crops/d-glazing-sm.jpg 275w, assets/img/crops/d-glazing.jpg 550w" sizes="(max-width: 599px) calc(100vw - 40px), 550px" width="550" height="340" loading="lazy" decoding="async" alt="Close view of a long wall of open panes divided by thin tan mullions; the patterned white cloth is visible through them.">
-          </picture>
-          <figcaption>
-            <span class="loc">
-              <picture><source type="image/webp" srcset="assets/img/view-02-sm.webp"><img src="assets/img/view-02-sm.jpg" width="64" height="85" loading="lazy" decoding="async" alt="Plate 2, with the area of this detail outlined"></picture>
-              <svg viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><rect class="o" x="300" y="220" width="550" height="340"/><rect class="i" x="323.4" y="243.4" width="503.1" height="293.1"/></svg>
-            </span>
-            <span>
-              <h3><span class="dn">D4</span>The glazed wall</h3>
-              <p>Detail, from Plate 2. Tall panes divided by thin mullions; through them, the tablecloth.</p>
-            </span>
-          </figcaption>
-        </figure>
-        <figure class="detail" style="--w:700px">
-          <picture>
-            <source type="image/webp" srcset="assets/img/crops/d-slab-sm.webp 350w, assets/img/crops/d-slab.webp 700w" sizes="(max-width: 599px) calc(100vw - 40px), 700px">
-            <img src="assets/img/crops/d-slab.jpg" srcset="assets/img/crops/d-slab-sm.jpg 350w, assets/img/crops/d-slab.jpg 700w" sizes="(max-width: 599px) calc(100vw - 40px), 700px" width="700" height="550" loading="lazy" decoding="async" alt="Close view of a long, pale, scuffed board surface edged by tan walls, held above a dark card floor on the level below.">
-          </picture>
-          <figcaption>
-            <span class="loc">
-              <picture><source type="image/webp" srcset="assets/img/view-01-sm.webp"><img src="assets/img/view-01-sm.jpg" width="64" height="85" loading="lazy" decoding="async" alt="Plate 1, with the area of this detail outlined"></picture>
-              <svg viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><rect class="o" x="780" y="700" width="700" height="550"/><rect class="i" x="803.4" y="723.4" width="653.1" height="503.1"/></svg>
-            </span>
-            <span>
-              <h3><span class="dn">D5</span>The lighter slab</h3>
-              <p>Detail, from Plate 1. A paler, scuffed board surface between tan walls, with a dark floor beneath it.</p>
-            </span>
-          </figcaption>
-        </figure>
-        <figure class="detail" style="--w:680px">
-          <picture>
-            <source type="image/webp" srcset="assets/img/crops/d-wedge-sm.webp 340w, assets/img/crops/d-wedge.webp 680w" sizes="(max-width: 599px) calc(100vw - 40px), 680px">
-            <img src="assets/img/crops/d-wedge.jpg" srcset="assets/img/crops/d-wedge-sm.jpg 340w, assets/img/crops/d-wedge.jpg 680w" sizes="(max-width: 599px) calc(100vw - 40px), 680px" width="680" height="420" loading="lazy" decoding="async" alt="Close view of two tan walls meeting at a sharp point at the back of the model, with the patterned cloth visible in the narrow gap at the tip.">
-          </picture>
-          <figcaption>
-            <span class="loc">
-              <picture><source type="image/webp" srcset="assets/img/view-01-sm.webp"><img src="assets/img/view-01-sm.jpg" width="64" height="85" loading="lazy" decoding="async" alt="Plate 1, with the area of this detail outlined"></picture>
-              <svg viewBox="0 0 1500 2000" aria-hidden="true" focusable="false"><rect class="o" x="560" y="220" width="680" height="420"/><rect class="i" x="583.4" y="243.4" width="633.1" height="373.1"/></svg>
-            </span>
-            <span>
-              <h3><span class="dn">D6</span>The wedge</h3>
-              <p>Detail, from Plate 1. At the back, two walls close to a point; the cloth shows in the gap at the tip.</p>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="look-closer" data-label="Look closer" data-folio="06" aria-labelledby="h-closer">
-      <div class="grid closer-head">
-        <div class="sec-head"><span class="label" aria-hidden="true">06</span><h2 id="h-closer">Look closer</h2></div>
-        <p class="lead">Choose a photograph. Move the circle with a pointer, a finger or the arrow keys to see it at full resolution.</p>
-      </div>
-      <figure class="sheet">
+      <div class="method__lists">
+        <h3>Seen clearly</h3>
         <ul>
-          <li><a href="assets/img/view-01.jpg" data-plate="1"><picture><source type="image/webp" srcset="assets/img/view-01-sm.webp"><img src="assets/img/view-01-sm.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="Plate 1, from above. Open in the viewer"></picture><span class="label" aria-hidden="true">Plate 1</span></a></li><li><a href="assets/img/view-02.jpg" data-plate="2"><picture><source type="image/webp" srcset="assets/img/view-02-sm.webp"><img src="assets/img/view-02-sm.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="Plate 2, from above. Open in the viewer"></picture><span class="label" aria-hidden="true">Plate 2</span></a></li><li><a href="assets/img/view-03.jpg" data-plate="3"><picture><source type="image/webp" srcset="assets/img/view-03-sm.webp"><img src="assets/img/view-03-sm.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="Plate 3, from above. Open in the viewer"></picture><span class="label" aria-hidden="true">Plate 3</span></a></li><li><a href="assets/img/view-04.jpg" data-plate="4"><picture><source type="image/webp" srcset="assets/img/view-04-sm.webp"><img src="assets/img/view-04-sm.jpg" width="800" height="1067" loading="lazy" decoding="async" alt="Plate 4, at eye level. Open in the viewer"></picture><span class="label" aria-hidden="true">Plate 4</span></a></li>
+          <li>Tall end wall of the bar, carried on past it to the corner of the folded planes <span class="seen">in all four photographs</span></li>
+          <li>Deep band along the long face, over the recessed level <span class="seen">in all four photographs</span></li>
+          <li>Wall of the sharp wedge, falling to its tip <span class="seen">in all four photographs</span></li>
+          <li>Deck of pale board over the recessed level <span class="seen">in all four photographs</span></li>
+          <li>Long wall on the turned grid <span class="seen">in three</span></li>
+          <li>Short tall wall closing the turned strip, square to the long wall <span class="seen">in three</span></li>
+          <li>Long face of the upper box, with a high slot and a lower opening that both turn the corner <span class="seen">in three</span></li>
+          <li>Side of the large turned room, held above the table <span class="seen">in three</span></li>
+          <li>Side of the large turned room beside the stair <span class="seen">in three</span></li>
+          <li>Long wall ending in a sharp point <span class="seen">in three</span></li>
+          <li>Folded planes leaning out from the end of the bar, two of them <span class="seen">in three</span></li>
         </ul>
-        <figcaption>Contact sheet. The four photographs as taken.</figcaption>
-      </figure>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <section id="data" data-label="Data" data-folio="07" aria-labelledby="h-data">
-      <div class="floor" aria-hidden="true"></div>
-      <div class="ring" aria-hidden="true"></div>
-      <div class="grid">
-        <div class="sec-head"><span class="label" aria-hidden="true">07</span><h2 id="h-data">Data</h2></div>
-        <dl>
-          <div><dt class="label">Maker</dt><dd>Unknown</dd></div>
-          <div><dt class="label">Place</dt><dd>Unknown</dd></div>
-          <div><dt class="label">Date</dt><dd>Unknown</dd></div>
-          <div><dt class="label">Site</dt><dd>Unknown</dd></div>
-          <div><dt class="label">Program</dt><dd>Unknown</dd></div>
-          <div><dt class="label">Scale</dt><dd>Unknown</dd></div>
-          <div><dt class="label">Materials</dt><dd>Tan board; dark card (as seen)</dd></div>
-          <div><dt class="label">Photographs</dt><dd>Four, on a white patterned tablecloth, shown as taken</dd></div>
-        </dl>
-        <div class="colophon">
-          <p>Set in Bodoni Moda and Inter. The rotated grid in the diagram follows the diagonal of the photographs’ 3:4 frame; it is not measured from the model.</p>
-          <p>Who made the model, where, when and for what are not known. Nothing here guesses.</p>
-        </div>
-        <p class="endline label"><span>Board and Card · A study model in four views</span><a href="#frontispiece">Back to the frontispiece ↑</a></p>
-        <div class="hole-space" aria-hidden="true"></div>
+        <h3>Seen in part</h3>
+        <ul>
+          <li>Edge band of the middle floor along the long face <span class="seen">in three</span></li>
+          <li>Turned wall cutting through the bar: side of the upper box and edge of the deck; its first stretch stands on the table as a leg <span class="seen">in three</span></li>
+          <li>Long wall under the deck: a clerestory of three lights over a solid band, and below it two framed openings either side of an open bay <span class="seen">in three</span></li>
+          <li>Side of the large turned room with a long opening <span class="seen">in three</span></li>
+          <li>Walls of the small walled triangle, three of them <span class="seen">in three</span></li>
+          <li>Terrace wall, its top rising slightly toward the notch <span class="seen">in three</span></li>
+          <li>Middle floor of the bar, carried back into the triangular room and under the turned strip <span class="seen">in three</span></li>
+          <li>Low turned wall past the deck: one side of the triangular room behind it, its top falling toward the far corner <span class="seen">in three</span></li>
+          <li>Low upstand along the edge of the strip floor, closing the triangular room behind the deck; open beneath <span class="seen">in three</span></li>
+          <li>Floor of the large turned room <span class="seen">in three</span></li>
+          <li>Terrace with a circle cut through it <span class="seen">in three</span></li>
+          <li>Short end of the upper box, held above the table <span class="seen">in two</span></li>
+          <li>Upper floor of the box, high in it <span class="seen">in two</span></li>
+          <li>Sloping side wall of the stair, held clear of the table <span class="seen">in two</span></li>
+          <li>Sloping wall from the crease, solid to the table, then a thin blade over the stair <span class="seen">in two</span></li>
+          <li>Low terrace wall <span class="seen">in two</span></li>
+          <li>Terrace wall forming the notch <span class="seen">in two</span></li>
+          <li>Landing at one end of the stair <span class="seen">in two</span></li>
+          <li>Straight stair between a landing and a lower floor <span class="seen">in two</span></li>
+          <li>Cross wall closing the upper box <span class="seen">in one</span></li>
+        </ul>
+        <h3>Placed by guess</h3>
+        <ul>
+          <li>Floor of the turned strip, a level above the recessed level <span class="seen">in three</span></li>
+          <li>Thin card laid on the upper floor of the box, with a curved edge <span class="seen">in two</span></li>
+          <li>Floor of the small walled triangle <span class="seen">in two</span></li>
+          <li>Short fin carrying the terrace wall past its corner <span class="seen">in two</span></li>
+          <li>Terrace wall running back to the wedge <span class="seen">in two</span></li>
+          <li>Partitions in the turned strip, seven of them <span class="seen">in one</span></li>
+          <li>Small partitions inside the upper box, two of them <span class="seen">in one</span></li>
+          <li>Short stub inside the large turned room, with a low return making a small nook <span class="seen">in one</span></li>
+          <li>Lower plate under the recessed level <span class="seen">in one</span></li>
+          <li>Second terrace wall forming the notch <span class="seen">in one</span></li>
+          <li>Floor in the triangle under the sloping wall, at the other end of the stair <span class="seen">in one</span></li>
+          <li>Low tray of card under the corner of the large turned room, with a low upstand and a short wall up to the room floor <span class="seen">in one</span></li>
+          <li>Floor of the wedge <span class="seen">in one</span></li>
+        </ul>
       </div>
-    </section>
-  </footer>
+    </div>
+  </section>
+</main>
 
-  <dialog class="viewer" aria-labelledby="viewer-title">
-    <div class="viewer__bar">
-      <h2 id="viewer-title" class="vh">Look closer</h2>
-      <div role="group" aria-label="Choose a plate">
-        <button type="button" data-plate="1" aria-pressed="true">Plate 1</button>
-        <button type="button" data-plate="2" aria-pressed="false">Plate 2</button>
-        <button type="button" data-plate="3" aria-pressed="false">Plate 3</button>
-        <button type="button" data-plate="4" aria-pressed="false">Plate 4</button>
-      </div>
-      <button type="button" class="viewer__close">Close</button>
+<footer id="data" data-label="Data" data-folio="05" aria-labelledby="h-data">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="grid">
+    <div class="data__head">
+      <p class="label">Data</p>
+      <h2 id="h-data">What is known</h2>
     </div>
-    <div class="viewer__stage">
-      <figure class="viewer__fig">
-        <div class="viewer__frame" tabindex="0" role="group" aria-roledescription="loupe" aria-label="Plate 1" aria-describedby="viewer-instr">
-          <img src="assets/img/view-01-sm.webp" width="800" height="1067" alt="Plate 1, as taken">
-          <div class="loupe" aria-hidden="true"></div>
-        </div>
-        <figcaption class="viewer__cap">Plate 1. From above.</figcaption>
-      </figure>
+    <dl>
+      <div><dt class="label">Maker</dt><dd>Unknown</dd></div>
+      <div><dt class="label">Place</dt><dd>Unknown</dd></div>
+      <div><dt class="label">Date</dt><dd>Unknown</dd></div>
+      <div><dt class="label">Site</dt><dd>Unknown</dd></div>
+      <div><dt class="label">Program</dt><dd>Unknown</dd></div>
+      <div><dt class="label">Scale</dt><dd>Unknown</dd></div>
+      <div><dt class="label">Materials</dt><dd>Tan board; dark card (as seen)</dd></div>
+      <div><dt class="label">Source</dt><dd>Four photographs, not reproduced</dd></div>
+      <div><dt class="label">This model</dt><dd>A reconstruction; proportions approximate</dd></div>
+    </dl>
+    <div class="colophon">
+      <p class="colophon__type">Set in Bodoni Moda and Inter. Drawn in the browser with three.js.</p>
+      <p>Who made the model, where, when and for what are not known. Nothing here guesses at them; only the shape is estimated.</p>
+      <p><a href="#top">Back to the model</a></p>
     </div>
-    <div class="viewer__foot">
-      <p class="viewer__capvis" aria-hidden="true">Plate 1. From above.</p>
-      <p id="viewer-instr">Move the circle with a pointer, a finger or the arrow keys.</p>
-    </div>
-    <p class="vh" aria-live="polite" id="loupe-live"></p>
-  </dialog>
+  </div>
+</footer>
+
+<p id="viewer-status" class="vh" aria-live="polite"></p>
+
+<template id="step-renders">
+  <img data-step-render="s1" data-src="assets/img/render/step-1-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the reconstruction, seen from high over the deck.">
+  <img data-step-render="s2" data-src="assets/img/render/step-2-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the reconstruction, seen from high over the stair and the large turned room.">
+  <img data-step-render="s3" data-src="assets/img/render/step-3-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the reconstruction, seen from high over the terrace and the folded planes.">
+  <img data-step-render="s4" data-src="assets/img/render/step-4-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the reconstruction at table height, looking at the long face.">
+  <img data-step-render="plan" data-src="assets/img/render/step-5-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Line drawing of the reconstruction cut in plan, with its regulating lines.">
+  <img data-step-render="levels" data-src="assets/img/render/step-6-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the reconstruction lifted apart into roughly three levels.">
+  <img data-step-render="circle" data-src="assets/img/render/step-7-1200.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Rendering of the circle cut through the low terrace, with the paper showing through.">
+</template>
+<noscript>
+  <div class="noscript">
+    <p>Your browser could not draw the 3D model. These views are renders of the same reconstruction.</p>
+    <img src="assets/img/render/step-1-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the deck.">
+    <img src="assets/img/render/step-2-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the stair and the large turned room.">
+    <img src="assets/img/render/step-3-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction, seen from high over the terrace and the folded planes.">
+    <img src="assets/img/render/step-4-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction at table height, looking at the long face.">
+    <img src="assets/img/render/step-5-1200.webp" width="1200" height="900" loading="lazy" alt="Line drawing of the reconstruction cut in plan, with its regulating lines.">
+    <img src="assets/img/render/step-6-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the reconstruction lifted apart into roughly three levels.">
+    <img src="assets/img/render/step-7-1200.webp" width="1200" height="900" loading="lazy" alt="Rendering of the circle cut through the low terrace, with the paper showing through.">
+  </div>
+</noscript>
 </body>
 </html>
